@@ -1,0 +1,23 @@
+name: Validate ZIF PRO
+on:
+  push:
+    branches:
+      - feature/full-auto-simulation
+  pull_request:
+    branches:
+      - main
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract embedded JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          html = Path("index.html").read_text(encoding="utf-8")
+          script = html.rsplit("<script>", 1)[1].split("</script>", 1)[0]
+          Path("/tmp/zif-pro-check.js").write_text(script, encoding="utf-8")
+          PY
+      - name: Check JavaScript syntax
+        run: node --check /tmp/zif-pro-check.js
