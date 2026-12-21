@@ -150,7 +150,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
  <g stroke="#f4c66a" stroke-width="3" fill="#172f43"><path d="M115 58 L130 70 L115 82 Z M145 58 L130 70 L145 82 Z"/><path d="M570 228 L585 240 L570 252 Z M600 228 L585 240 L600 252 Z"/></g>
  <g fill="#4bd39a" stroke="#4bd39a"><circle cx="650" cy="295" r="20" fill="#173c36"/><path d="M642 285 L660 295 L642 305 Z" fill="#4bd39a"/></g><g fill="#dce8f2" font-size="12" font-family="monospace"><text x="620" y="270">P-101</text><text x="96" y="102">XV-101</text><text x="565" y="270">XV-102</text></g>
  <g fill="#4bd39a"><circle cx="130" cy="70" r="5"/><circle cx="585" cy="240" r="5"/></g></svg></div>
- <div class="hmi-tag">УСЛОВНЫЕ ОБОЗНАЧЕНИЯ: линии — трубопроводы; XV — задвижка; P — насос; значения — расчётные учебные сигналы.</div>
+ <div class="hmi-tag">УСЛОВНЫЕ ОБОЗНАЧЕНИЯ: линии — трубопроводы; XV — задвижка; P — насос; значения — расчётные учебные сигналы.</div><div id="thkEquipmentGlyphs" class="equipment-grid" style="margin-top:10px"></div>
  <div class="hmi-controls" style="margin-top:10px">
   <div class="hmi-device"><b>НАСОС РАЗГРУЗКИ P-101</b><div id="pumpState" class="hmi-tag hmi-ok">● РАБОТА</div><button id="pumpToggle" class="state-on">Остановить насос</button></div>
   <div class="hmi-device"><b>ЗАДВИЖКА ПИТАНИЯ XV-101</b><div id="valveFeedState" class="hmi-tag hmi-ok">● ОТКРЫТА 100%</div><button id="valveFeedToggle" class="state-on">Закрыть</button></div>
@@ -351,6 +351,13 @@ function updateThickenerHmi(){
  const oil= hPump?Math.round(72+torque*.55):0, rake=hPump?Math.round(18+torque*.48):0;
  const level=Math.max(5,Math.min(98,48+bed*.35+(hFeedValve?feed-120:0)*.12-(hOutValve&&hPump?7:0)));
  const outflow=hPump&&hOutValve?Math.round(18+dens*.30+(bed-35)*.25):0;
+ $('thkEquipmentGlyphs').innerHTML=[
+ ['P-101','Насос разгрузки',hPump],
+ ['XV-101','Задвижка питания',hFeedValve],
+ ['XV-102','Задвижка разгрузки',hOutValve],
+ ['F-101','Дозировочный насос флокулянта',hFloc],
+ ['AG-101','Привод граблин',hPump]
+ ].map(x=>'<div class="equipment-card"><b>'+x[0]+' · '+x[1]+'</b>'+renderEquipmentGlyph(x[0],x[1],x[2])+'<div class="equipment-state '+(x[2]?'':'off')+'">'+(x[2]?'● В РАБОТЕ / ОТКРЫТО':'● ОСТАНОВЛЕНО / ЗАКРЫТО')+'</div></div>').join('');
  $('hBed').textContent=bed.toFixed(1)+' %';$('hDensity').textContent=dens.toFixed(1)+' %';$('hTorque').textContent=torque.toFixed(0)+' %';$('hOil').textContent=oil+' бар';$('hRake').textContent=rake+' бар';$('hLevel').textContent=level.toFixed(0)+' %';$('hFeed').textContent=(hFeedValve?feed:0)+' м³/ч';$('hOutflow').textContent=outflow+' м³/ч';
  $('hBedSetOut').value=Math.round(bed);$('hDensitySetOut').value=dens;$('hFeedSetOut').value=feed;
  $('pumpState').textContent=hPump?'● РАБОТА':'● ОСТАНОВЛЕН';$('pumpState').className='hmi-tag '+(hPump?'hmi-ok':'hmi-bad');$('pumpToggle').textContent=hPump?'Остановить насос':'Запустить насос';$('pumpToggle').className=hPump?'state-on':'state-off';
