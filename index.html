@@ -340,7 +340,7 @@ function calculateMalBalance(){
  const carbonConcentrate=feed*carbonRecovery,carbonTail=Math.max(0,feed-carbonConcentrate);
  const sulfideOn=carbonTail>0&&malDeviceState.AG203&&malCells.C301.drive;
  const sulfideAir=malCells.C301.air/100,sulfideLevel=malCells.C301.level/100;
- const sulfideRecovery=sulfideOn&&malCells.C301.foam?Math.max(0,Math.min(.24,.04+.13*sulfideAir+.045*sulfideLevel)):(sulfideOn?.025:0);
+ const sulfideRecovery=sulfideOn&&malCells.C301.foam?Math.max(0,Math.min(.24,.04+.13*sulfideAir+.045*sulfideLevel)):(sulfideOn ? .025 : 0);
  const roughConcentrate=carbonTail*sulfideRecovery,sulfideTail=Math.max(0,carbonTail-roughConcentrate);
  const cleanerOn=sulfideOn&&processState.cleaner.drive&&processState.cleaner.valve;
  const finalConcentrate=cleanerOn?roughConcentrate*.72:0;
@@ -420,6 +420,15 @@ function calculatePlantFlows(){
  const filterpress=cleaner>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?cleaner*.22:0;
  const filtrate=filterpress>0&&ok('filtrate')?filterpress*.45:0;
  plantFlows={crusher,mill,cyclone,malomyr,rougher,scavenger,cleaner,tailings,filterpress,filtrate};
+ if(typeof calculateMalBalance==='function'){
+  const b=calculateMalBalance();
+  plantFlows.rougher=b.sulfideFeed;
+  plantFlows.scavenger=b.sulfideTail;
+  plantFlows.cleaner=b.finalConcentrate;
+  plantFlows.tailings=b.finalTail;
+  plantFlows.filterpress=b.finalConcentrate>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?b.finalConcentrate*.75:0;
+  plantFlows.filtrate=plantFlows.filterpress>0&&ok('filtrate')?plantFlows.filterpress*.45:0;
+ }
  return plantFlows;
 }
 function processMeasurements(key){
