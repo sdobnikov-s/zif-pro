@@ -39,6 +39,10 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 
 /* HMI thickener screen */
 .hmi-screen{display:none;background:#07111b;border:1px solid #36536b;border-radius:12px;padding:12px;margin:12px 0;color:#dce8f2}.hmi-screen.active{display:block}.hmi-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #29445b;padding-bottom:10px;margin-bottom:12px}.hmi-title{font-weight:800;letter-spacing:.04em}.hmi-tag{font:11px ui-monospace,monospace;color:#9bb0c2}.hmi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hmi-value{background:#102334;border:1px solid #29465e;border-radius:7px;padding:9px}.hmi-value small{display:block;color:#9bb0c2;font-size:10px}.hmi-value b{display:block;font:700 20px ui-monospace,monospace;margin-top:5px}.hmi-ok{color:#4bd39a}.hmi-warn{color:#f4c66a}.hmi-bad{color:#ff6b6b}.hmi-diagram{background:#091722;border:1px solid #263f54;border-radius:8px;margin:10px 0;padding:8px;overflow:hidden}.hmi-diagram svg{width:100%;height:auto;display:block;min-width:300px}.hmi-controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.hmi-device{background:#102334;border:1px solid #29465e;border-radius:8px;padding:10px}.hmi-device b{display:block;font-size:12px;margin-bottom:7px}.hmi-device button{font-size:11px;padding:7px 9px;margin:2px}.hmi-device button.state-on{background:#28684f;color:#fff}.hmi-device button.state-off{background:#35485a;color:#fff}.hmi-back{background:#263d51;color:#e8f0f7}.hmi-alarm{padding:9px;border-left:3px solid #f4c66a;background:#211f19;font-size:12px;margin:8px 0}.hmi-table{width:100%;border-collapse:collapse;font:11px ui-monospace,monospace}.hmi-table td{padding:7px;border-bottom:1px solid #263f54}.hmi-table td:last-child{text-align:right;color:#f4c66a}@media(max-width:600px){.hmi-grid{grid-template-columns:repeat(2,1fr)}.hmi-controls{grid-template-columns:1fr}.hmi-value b{font-size:17px}}
+
+/* Unified process HMI */
+.process-hmi{display:none;background:#07111b;border:1px solid #36536b;border-radius:12px;padding:12px;color:#dce8f2}.process-hmi.active{display:block}.ph-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #29445b;padding-bottom:10px;margin-bottom:12px}.ph-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ph-card{background:#102334;border:1px solid #29465e;border-radius:7px;padding:9px}.ph-card small{display:block;color:#9bb0c2;font-size:10px}.ph-card b{display:block;font:700 19px ui-monospace,monospace;margin-top:5px}.ph-diagram{background:#091722;border:1px solid #263f54;border-radius:8px;margin:10px 0;padding:14px}.ph-flow{display:flex;align-items:center;justify-content:space-around;gap:6px;flex-wrap:wrap}.ph-node{border:1px solid #3c617b;background:#122a3d;border-radius:8px;padding:12px 8px;text-align:center;min-width:76px;font-size:11px}.ph-node i{display:block;font-style:normal;font-size:22px;margin-bottom:5px}.ph-pipe{color:#58b9d5;font-size:18px}.ph-devices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.ph-device{background:#102334;border:1px solid #29465e;border-radius:8px;padding:10px}.ph-device strong{font-size:12px;display:block;margin-bottom:6px}.ph-device button{font-size:11px;padding:7px 9px;margin:3px 3px 0 0}.ph-on{background:#28684f;color:white}.ph-off{background:#35485a;color:white}.ph-alert{margin-top:10px;padding:10px;background:#211f19;border-left:3px solid #4bd39a;font-size:12px}.ph-back{background:#263d51;color:#e8f0f7}.ph-set{margin:10px 0}.ph-set label{display:flex;justify-content:space-between;font-size:12px}.ph-set input{width:100%;accent-color:#e5b85c}.ph-log{max-height:120px;overflow:auto;font:11px ui-monospace,monospace;color:#9bb0c2}.ph-log div{padding:5px 0;border-bottom:1px solid #263f54}
+@media(max-width:600px){.ph-grid{grid-template-columns:repeat(2,1fr)}.ph-devices{grid-template-columns:1fr}.ph-card b{font-size:16px}}
 </style></head>
 <body>
 <header><div><div class="brand">ЗИФ <span>ПРО</span> 1.0</div><div class="sub">ИНТЕРАКТИВНЫЙ ТРЕНАЖЁР ЗОЛОТОИЗВЛЕКАТЕЛЬНОЙ ФАБРИКИ</div></div><div class="status" id="runStatus">● МОДЕЛЬ ОСТАНОВЛЕНА</div></header>
@@ -114,6 +118,17 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
  <p class="filter-note">Это демонстрационный экран АСУ ТП, а не копия конкретной заводской системы. Теги, компоновка, уставки и алгоритмы условные. Для достоверной настройки потребуются паспортные данные оборудования и ваша фактическая технологическая схема.</p>
 </section>
 
+<section class="process-hmi" id="processHmi" aria-live="polite">
+ <div class="ph-top"><div><div class="hmi-title" id="phTitle">АСУ ТП · УЧАСТОК</div><div class="hmi-tag" id="phTag">МНЕМОСХЕМА · УЧЕБНЫЙ РЕЖИМ</div></div><button class="ph-back" id="phBack">← К технологической схеме</button></div>
+ <div class="ph-grid" id="phValues"></div>
+ <div class="ph-diagram"><div class="ph-flow" id="phDiagram"></div></div>
+ <div class="ph-devices" id="phDevices"></div>
+ <div class="ph-set" id="phSetpoint"></div>
+ <div class="ph-alert" id="phAlarm">Система готова.</div>
+ <div class="filter-stage"><strong>ЖУРНАЛ СОБЫТИЙ</strong><div class="ph-log" id="phLog"></div></div>
+ <p class="filter-note">Учебная имитация АСУ ТП. Теги, сигналы, уставки и алгоритмы не являются данными реального промышленного объекта.</p>
+</section>
+
 <section class="card" id="filterPress">
 <h2>Обезвоживание концентрата · камерный фильтр-пресс</h2>
 <p class="filter-note">Учебная модель обычного камерного фильтр-пресса. Этапы и расчётные показатели условные; это не реальные уставки и не управление промышленным оборудованием. Мембранное дожатие в этой модели не предусмотрено.</p>
@@ -166,7 +181,7 @@ function calculate(){
  document.querySelectorAll('.unit').forEach(el=>{el.classList.toggle('off',!running);el.classList.toggle('fault',running&&alarms.length&&['mill','cyclone'].includes(el.dataset.unit))});
  return {v,density,recovery,alarms,mill,cyclone,reagent};
 }
-function start(){if(running)return;running=true;$('runStatus').textContent='● АВТОРЕЖИМ · ФАБРИКА РАБОТАЕТ';$('runStatus').style.color='var(--green)';log('Автоматический запуск технологической модели. Оператор может вмешиваться в работу оборудования.');calculate();tick=setInterval(()=>{let r=calculate();updateThickenerHmi();if(r.alarms.length)log(r.alarms[0],'alarm')},1000)}
+function start(){if(running)return;running=true;$('runStatus').textContent='● АВТОРЕЖИМ · ФАБРИКА РАБОТАЕТ';$('runStatus').style.color='var(--green)';log('Автоматический запуск технологической модели. Оператор может вмешиваться в работу оборудования.');calculate();tick=setInterval(()=>{let r=calculate();simulationTick();if(r.alarms.length)log(r.alarms[0],'alarm')},1000)}
 function stop(){if(!running)return;running=false;clearInterval(tick);$('runStatus').textContent='● МОДЕЛЬ ОСТАНОВЛЕНА';log('Оператор остановил технологическую модель.');calculate()}
 $('start').onclick=start;$('stop').onclick=stop;$('reset').onclick=()=>{stop();[500,35,70,100,25].forEach((v,i)=>$(ids[i]).value=v);sync();log('Параметры возвращены к начальному сценарию.')};
 const tasks=[['Стабилизация классификации','Подберите давление гидроциклонов в учебном диапазоне 95–115 кПа и удерживайте процесс без тревог.'],['Контроль подачи воды','Измените подачу воды так, чтобы избежать сигнала о недостаточной воде и сохранить стабильность.'],['Режим реагентного хозяйства','Настройте дозирование собирателя в пределах учебного диапазона и оцените изменение модели извлечения.']];
@@ -264,13 +279,78 @@ $('valveOutToggle').onclick=()=>{hOutValve=!hOutValve;hmiLog('Задвижка X
 $('flocToggle').onclick=()=>{hFloc=!hFloc;hmiLog('Подача флокулянта '+(hFloc?'включена':'отключена'));updateThickenerHmi()};
 $('hBedSet').addEventListener('input',()=>{hLiveBed=+$('hBedSet').value;updateThickenerHmi()});['hDensitySet','hFeedSet'].forEach(id=>$(id).addEventListener('input',updateThickenerHmi));
 
+
+const processCatalog={
+ crusher:{title:'ДРОБИЛЬНОЕ ОТДЕЛЕНИЕ',tag:'CRU-01',desc:'Дробилка и грохот',nodes:['Приёмный бункер','Питатель','Дробилка','Грохот'],drive:'Главный привод дробилки',valve:'Питатель подачи',sensors:[['Подача руды','т/ч'],['Ток двигателя','А'],['Загрузка дробилки','%'],['Крупность продукта','мм']]},
+ mill:{title:'ОТДЕЛЕНИЕ ИЗМЕЛЬЧЕНИЯ',tag:'MIL-01',desc:'Мельница и система подачи воды',nodes:['Питание','Мельница','Классификация','Слив'],drive:'Привод мельницы',valve:'Подача воды',sensors:[['Подача руды','т/ч'],['Ток двигателя','А'],['Загрузка мельницы','%'],['Расход воды','м³/ч']]},
+ cyclone:{title:'КЛАССИФИКАЦИЯ',tag:'CYC-01',desc:'Насосный узел и гидроциклоны',nodes:['Зумпф','Насос питания','Батарея ГЦ','Слив'],drive:'Насос питания ГЦ',valve:'Задвижка питания ГЦ',sensors:[['Давление питания','кПа'],['Расход пульпы','м³/ч'],['Плотность питания','%'],['Уровень зумпфа','%']]},
+ rougher:{title:'ОСНОВНАЯ ФЛОТАЦИЯ',tag:'FLT-01',desc:'Основная флотационная секция',nodes:['Питание','Камера 1','Камера 2','Концентрат'],drive:'Мешалки флотомашин',valve:'Подача воздуха',sensors:[['Уровень пульпы','%'],['Расход воздуха','м³/ч'],['Подача питания','м³/ч'],['Дозировка реагента','г/т']]},
+ scavenger:{title:'КОНТРОЛЬНАЯ ФЛОТАЦИЯ',tag:'FLT-02',desc:'Контрольная флотационная секция',nodes:['Промпродукт','Камера 1','Камера 2','Хвосты'],drive:'Мешалки контрольной флотации',valve:'Подача воздуха',sensors:[['Уровень пульпы','%'],['Расход воздуха','м³/ч'],['Подача питания','м³/ч'],['Состояние привода','%']]},
+ cleaner:{title:'ПЕРЕЧИСТНАЯ ФЛОТАЦИЯ',tag:'FLT-03',desc:'Перечистная флотационная секция',nodes:['Черновой концентрат','Камера 1','Камера 2','Концентрат'],drive:'Мешалки перечистки',valve:'Подача воздуха',sensors:[['Уровень пульпы','%'],['Расход воздуха','м³/ч'],['Подача питания','м³/ч'],['Условное качество','%']]},
+ tailings:{title:'ХВОСТОВОЕ ХОЗЯЙСТВО',tag:'TAL-01',desc:'Сбор и перекачка хвостов',nodes:['Хвосты флотации','Зумпф','Насос хвостов','Отвод'],drive:'Насос хвостов',valve:'Задвижка напорной линии',sensors:[['Уровень зумпфа','%'],['Давление нагнетания','бар'],['Расход хвостов','м³/ч'],['Ток насоса','А']]},
+ filtrate:{title:'СИСТЕМА ОБОРОТНОЙ ВОДЫ',tag:'WAT-01',desc:'Сбор и возврат фильтрата',nodes:['Фильтрат','Ёмкость','Насос оборотной воды','В производство'],drive:'Насос оборотной воды',valve:'Задвижка подачи воды',sensors:[['Уровень ёмкости','%'],['Давление воды','бар'],['Расход воды','м³/ч'],['Ток насоса','А']]},
+ filterpress:{title:'ОБЕЗВОЖИВАНИЕ · ФИЛЬТР-ПРЕСС',tag:'FP-01',desc:'Камерный фильтр-пресс',nodes:['Сгуститель','Подающий насос','Камерный пресс','Кек / фильтрат'],drive:'Подающий насос фильтр-пресса',valve:'Подача пульпы',sensors:[['Давление фильтрования','бар'],['Расход пульпы','м³/ч'],['Влажность кека','%'],['Состояние цикла','%']]}
+};
+const processState={};
+Object.keys(processCatalog).forEach(k=>processState[k]={auto:true,drive:true,valve:true,setpoint:k==='crusher'?500:k==='mill'?70:k==='cyclone'?100:k==='filterpress'?12:60,events:[]});
+let activeProcess='';
+function processLog(message){const s=processState[activeProcess];if(!s)return;s.events.unshift(new Date().toLocaleTimeString('ru-RU')+' · '+message);s.events=s.events.slice(0,20);renderProcessLog()}
+function renderProcessLog(){const s=processState[activeProcess];if($('phLog')&&s)$('phLog').innerHTML=s.events.map(x=>'<div>'+x+'</div>').join('')}
+function openProcessHmi(key){
+ const cfg=processCatalog[key];if(!cfg)return;activeProcess=key;$('processHmi').classList.add('active');$('thickenerHmi').classList.remove('active');$('processHmi').scrollIntoView({behavior:'smooth',block:'start'});
+ $('phTitle').textContent='АСУ ТП · '+cfg.title;$('phTag').textContent='МНЕМОСХЕМА · '+cfg.tag+' · '+cfg.desc;
+ $('phDiagram').innerHTML=cfg.nodes.map((n,i)=>'<div class="ph-node"><i>'+(['⬡','⚙','◉','⇢'][i]||'◉')+'</i>'+n+'</div>'+(i<cfg.nodes.length-1?'<span class="ph-pipe">━━▶</span>':'')).join('');
+ $('phDevices').innerHTML='<div class="ph-device"><strong>РЕЖИМ УПРАВЛЕНИЯ</strong><div id="phMode" class="hmi-tag"></div><button id="phModeBtn">Переключить АВТО / РУЧНОЙ</button></div><div class="ph-device"><strong>'+cfg.drive+'</strong><div id="phDriveState" class="hmi-tag"></div><button id="phDriveBtn">Пуск / Стоп</button></div><div class="ph-device"><strong>'+cfg.valve+'</strong><div id="phValveState" class="hmi-tag"></div><button id="phValveBtn">Открыть / Закрыть</button></div><div class="ph-device"><strong>УЧЕБНАЯ АВАРИЯ</strong><div class="hmi-tag">Имитация неисправности привода</div><button id="phFaultBtn" class="danger">Ввести аварию</button></div>';
+ $('phSetpoint').innerHTML='<label>Заданное значение <b><output id="phSpOut"></output></b></label><input id="phSp" type="range" min="10" max="100" value="'+processState[key].setpoint+'">';
+ $('phModeBtn').onclick=()=>{const s=processState[activeProcess];s.auto=!s.auto;processLog('Режим управления: '+(s.auto?'АВТО':'РУЧНОЙ'));updateProcessHmi()};
+ $('phDriveBtn').onclick=()=>{const s=processState[activeProcess];if(s.auto){s.auto=false;processLog('Выбран ручной режим перед управлением приводом')}s.drive=!s.drive;processLog('Привод '+(s.drive?'включён':'остановлен'));updateProcessHmi()};
+ $('phValveBtn').onclick=()=>{const s=processState[activeProcess];if(s.auto){s.auto=false;processLog('Выбран ручной режим перед управлением задвижкой')}s.valve=!s.valve;processLog('Задвижка '+(s.valve?'открыта':'закрыта'));updateProcessHmi()};
+ $('phFaultBtn').onclick=()=>{const s=processState[activeProcess];s.drive=false;s.auto=false;processLog('Авария привода: имитация остановки двигателя');updateProcessHmi()};
+ $('phSp').oninput=e=>{processState[activeProcess].setpoint=+e.target.value;updateProcessHmi()};
+ $('phBack').onclick=()=>{$('processHmi').classList.remove('active');$('flow').scrollIntoView({behavior:'smooth',block:'start'})};
+ updateProcessHmi();renderProcessLog();
+}
+function processMeasurements(key){
+ const s=processState[key],v=vals(),on=s.drive&&s.valve;
+ const base={crusher:[on?v.feed:0,on?Math.round(85+v.feed*.12):0,on?Math.round(45+v.feed*.035):0, on?Math.max(1,Math.round(18-v.grind*.08)):0],
+ mill:[on?v.feed:0,on?Math.round(180+v.feed*.45):0,on?Math.round(45+v.grind*.35):0,on?v.water:0],
+ cyclone:[s.drive?Math.round(v.press*.92):0,s.drive?Math.round(v.feed*.22):0,s.drive?Math.round(38+v.water*.12):0,s.valve?Math.round(48+v.feed*.025):0],
+ rougher:[s.drive?Math.round(55+(v.water-35)*.2):0,s.valve?Math.round(800+s.setpoint*12):0,s.drive?Math.round(v.feed*.2):0,v.reag],
+ scavenger:[s.drive?Math.round(50+s.setpoint*.1):0,s.valve?Math.round(650+s.setpoint*10):0,s.drive?Math.round(v.feed*.08):0,s.drive?100:0],
+ cleaner:[s.drive?Math.round(48+s.setpoint*.12):0,s.valve?Math.round(500+s.setpoint*8):0,s.drive?Math.round(v.feed*.04):0,s.drive?Math.round(82-(v.feed-500)*.02):0],
+ tailings:[s.valve?Math.round(45+(v.feed-500)*.04):0,s.drive?Math.round(3.2+s.setpoint*.025):0,on?Math.round(v.feed*.18):0,s.drive?Math.round(65+v.feed*.08):0],
+ filtrate:[s.valve?Math.round(60+s.setpoint*.1):0,s.drive?Math.round(2.5+s.setpoint*.02):0,on?Math.round(25+s.setpoint*.6):0,s.drive?Math.round(45+s.setpoint*.4):0],
+ filterpress:[s.drive?Math.round(6+s.setpoint*.08):0,on?Math.round(18+s.setpoint*.25):0,Math.round(30+(100-s.setpoint)*.04):0,s.drive?75:0]};
+ return base[key]||[0,0,0,0];
+}
+function updateProcessHmi(){
+ if(!activeProcess||!$('processHmi').classList.contains('active'))return;
+ const key=activeProcess,cfg=processCatalog[key],s=processState[key];
+ if(s.auto){s.drive=true;s.valve=true;}
+ const values=processMeasurements(key);
+ $('phValues').innerHTML=cfg.sensors.map((x,i)=>'<div class="ph-card"><small>'+x[0].toUpperCase()+'</small><b>'+values[i]+' '+x[1]+'</b></div>').join('');
+ $('phMode').textContent=s.auto?'● АВТОМАТИЧЕСКИЙ':'● РУЧНОЙ';$('phMode').className='hmi-tag '+(s.auto?'hmi-ok':'hmi-warn');
+ $('phDriveState').textContent=s.drive?'● ПРИВОД РАБОТАЕТ':'● ПРИВОД ОСТАНОВЛЕН';$('phDriveState').className='hmi-tag '+(s.drive?'hmi-ok':'hmi-bad');
+ $('phValveState').textContent=s.valve?'● ЗАДВИЖКА ОТКРЫТА':'● ЗАДВИЖКА ЗАКРЫТА';$('phValveState').className='hmi-tag '+(s.valve?'hmi-ok':'hmi-warn');
+ $('phSpOut').value=s.setpoint;
+ const alarms=[];if(!s.drive)alarms.push('Привод остановлен.');if(!s.valve)alarms.push('Задвижка закрыта — поток ограничен.');if(key==='mill'&&values[2]>85)alarms.push('Высокая загрузка мельницы.');if(key==='cyclone'&&values[0]>145)alarms.push('Высокое давление питания гидроциклонов.');
+ $('phAlarm').textContent=alarms.length?'АКТИВНЫЕ УЧЕБНЫЕ СИГНАЛЫ: '+alarms.join(' '):'Нет активных предупреждений. Оборудование работает в '+(s.auto?'автоматическом':'ручном')+' режиме.';
+ $('phAlarm').style.borderLeftColor=alarms.length?'#ff6b6b':'#4bd39a';
+ renderProcessLog();
+}
+function simulationTick(){
+ if(!running)return;
+ Object.keys(processCatalog).forEach(k=>{if(processState[k].auto){processState[k].drive=true;processState[k].valve=true}});
+ updateThickenerHmi();updateProcessHmi();
+}
+
 function openUnit(key){
  const item=unitDetails[key];if(!item)return;
  $('unitInfoTitle').textContent=item[0];
  $('unitInfoText').textContent=item[1];
  document.querySelectorAll('.unit[data-unit]').forEach(el=>el.classList.toggle('selected',el.dataset.unit===key));
  if(key==='thickener')showThickenerHmi();
- if(key==='filterpress')$('filterPress').scrollIntoView({behavior:'smooth',block:'start'});
+ else if(processCatalog[key])openProcessHmi(key);
 }
 document.querySelectorAll('.unit[data-unit]').forEach(el=>{
  el.classList.add('clickable');
