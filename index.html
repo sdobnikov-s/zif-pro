@@ -173,7 +173,7 @@ ids.forEach(k=>$(k).addEventListener('input',sync));
 function calculate(){
  let v=vals(),flows=calculatePlantFlows(),actualFeed=flows.rougher,grindIndex=v.grind/(Math.max(actualFeed,1)/500),waterRatio=v.water/(v.feed/500),density=actualFeed>0?Math.max(25,Math.min(55,48+(waterRatio-35/500)*.5+(actualFeed-500)*-.012)):0;
  let cyclone=Math.max(0,100-Math.abs(v.press-105)*.8), mill=Math.max(0,100-Math.abs(grindIndex-0.7)*75), reagent=Math.max(0,100-Math.abs(v.reag-28)*1.8);
- let recovery=actualFeed>0?Math.max(35,Math.min(94,72+(mill-70)*.09+(cyclone-90)*.07+(reagent-90)*.06-(Math.abs(density-42)*.5)):0;
+ let recovery=actualFeed>0?Math.max(35,Math.min(94,72+(mill-70)*.09+(cyclone-90)*.07+(reagent-90)*.06-(Math.abs(density-42)*.5)))):0;
  let alarms=[];if(running&&actualFeed===0)alarms.push('Нет сквозного потока: проверьте состояние оборудования по технологической цепочке');if(v.feed>750)alarms.push('Высокая подача руды — проверьте нагрузку измельчения');if(v.press<75||v.press>145)alarms.push('Отклонение давления гидроциклонов');if(v.water<20)alarms.push('Недостаточная подача воды');if(v.reag<10||v.reag>50)alarms.push('Дозирование реагента вне учебного диапазона');
  $('mFeed').textContent=Math.round(actualFeed)+' т/ч';$('mDensity').textContent=density.toFixed(1)+' %';$('mRecovery').textContent=recovery.toFixed(1)+' %';
  $('mState').textContent=alarms.length?'Внимание':'Норма';$('mState').className=alarms.length?'bad':'good';$('mAlarmCount').textContent=alarms.length+' активных тревог';
@@ -257,7 +257,7 @@ function hmiLog(s){const d=document.createElement('div');d.textContent=new Date(
 function updateThickenerHmi(){
  const now=Date.now(),dt=Math.min(3,Math.max(0,(now-hLastTick)/1000));hLastTick=now;
  const dens=+$('hDensitySet').value,feed=Math.min(+$('hFeedSet').value,calculatePlantFlows().cleaner*.8);
- if(running){const inRate=hFeedValve?feed:0;const outRate=hPump&&hOutValve?120:0;hLiveBed=Math.max(5,Math.min(85,hLiveBed+(inRate-outRate)*0.00015*dt));}
+ if(running){const inRate=hFeedValve?feed:0;const outRate=hPump&&hOutValve?Math.max(0,18+dens*.30+(hLiveBed-35)*.25):0;hLiveBed=Math.max(5,Math.min(85,hLiveBed+(inRate-outRate)*0.00015*dt));}
  const bed=hLiveBed;
  const torque=Math.max(5,Math.min(95,12+bed*.72+(feed-120)*.10+(hOutValve?0:12)));
  const oil= hPump?Math.round(72+torque*.55):0, rake=hPump?Math.round(18+torque*.48):0;
@@ -302,7 +302,7 @@ function openProcessHmi(key){
  $('phTitle').textContent='АСУ ТП · '+cfg.title;$('phTag').textContent='МНЕМОСХЕМА · '+cfg.tag+' · '+cfg.desc;
  $('phDiagram').innerHTML=cfg.nodes.map((n,i)=>'<div class="ph-node"><i>'+(['⬡','⚙','◉','⇢'][i]||'◉')+'</i>'+n+'</div>'+(i<cfg.nodes.length-1?'<span class="ph-pipe">━━▶</span>':'')).join('');
  $('phDevices').innerHTML='<div class="ph-device"><strong>РЕЖИМ УПРАВЛЕНИЯ</strong><div id="phMode" class="hmi-tag"></div><button id="phModeBtn">Переключить АВТО / РУЧНОЙ</button></div><div class="ph-device"><strong>'+cfg.drive+'</strong><div id="phDriveState" class="hmi-tag"></div><button id="phDriveBtn">Пуск / Стоп</button></div><div class="ph-device"><strong>'+cfg.valve+'</strong><div id="phValveState" class="hmi-tag"></div><button id="phValveBtn">Открыть / Закрыть</button></div><div class="ph-device"><strong>УЧЕБНАЯ АВАРИЯ</strong><div class="hmi-tag">Имитация неисправности привода</div><button id="phFaultBtn" class="danger">Ввести аварию</button></div>';
- $('phSetpoint').innerHTML='<label>Заданное значение <b><output id="phSpOut"></output></b></label><input id="phSp" type="range" min="10" max="100" value="'+processState[key].setpoint+'">';
+ $('phSetpoint').innerHTML='<label>Заданное значение <b><output id="phSpOut"></output></b></label><input id="phSp" type="range" min="'+(key==='crusher'?200:key==='mill'?30:key==='cyclone'?60:key==='filterpress'?4:0)+'" max="'+(key==='crusher'?900:key==='mill'?100:key==='cyclone'?160:key==='filterpress'?20:100)+'" value="'+processState[key].setpoint+'">';
  $('phModeBtn').onclick=()=>{const s=processState[activeProcess];s.auto=!s.auto;processLog('Режим управления: '+(s.auto?'АВТО':'РУЧНОЙ'));updateProcessHmi()};
  $('phDriveBtn').onclick=()=>{const s=processState[activeProcess];if(s.auto){s.auto=false;processLog('Выбран ручной режим перед управлением приводом')}s.drive=!s.drive;processLog('Привод '+(s.drive?'включён':'остановлен'));updateProcessHmi()};
  $('phValveBtn').onclick=()=>{const s=processState[activeProcess];if(s.auto){s.auto=false;processLog('Выбран ручной режим перед управлением задвижкой')}s.valve=!s.valve;processLog('Задвижка '+(s.valve?'открыта':'закрыта'));updateProcessHmi()};
