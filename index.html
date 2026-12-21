@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102235"><link rel="manifest" href="manifest.webmanifest">
+<title>ЗИФ ПРО 1.0 — тренажёр</title>
+<style>
+:root{--bg:#0b1520;--panel:#142536;--panel2:#1b3044;--line:#29445b;--txt:#e8f0f7;--muted:#9bb0c2;--gold:#e5b85c;--green:#4bd39a;--red:#ff6b6b;--yellow:#f4c66a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:18px 22px;background:#102235;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--gold)}.sub{color:var(--muted);font-size:12px;margin-top:3px}
+.status{padding:7px 11px;border:1px solid #28684f;border-radius:20px;color:var(--green);font-size:12px}
+main{max-width:1300px;margin:auto;padding:20px;display:grid;gap:16px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}
+.metric small,.muted{color:var(--muted)}.metric strong{display:block;font-size:26px;margin-top:6px;font-variant-numeric:tabular-nums}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
+.layout{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:stretch}
+.unit{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;min-height:88px}
+.unit .ico{font-size:23px}.unit b{display:block;font-size:12px;margin-top:5px}.unit small{font-size:10px;color:var(--muted)}
+.unit.off{opacity:.42}.unit.fault{border-color:var(--red);box-shadow:0 0 0 1px #ff6b6b33}
+.arrow{text-align:center;color:var(--gold);font-size:18px;align-self:center}
+.controls{display:grid;gap:14px}.control label{display:flex;justify-content:space-between;gap:10px;font-size:13px}.control input{width:100%;accent-color:var(--gold);margin-top:9px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}button{background:var(--gold);color:#182332;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.danger{background:#71353b;color:white}
+.log{max-height:210px;overflow:auto;font:12px ui-monospace,monospace;color:#c5d5e2}.log div{padding:6px 0;border-bottom:1px solid #263a4d}
+.alarm{color:var(--yellow)}.bad{color:var(--red)}.good{color:var(--green)}
+.bar{height:7px;background:#263b4e;border-radius:10px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--green)}
+footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){main{padding:12px}.flow{grid-template-columns:repeat(2,1fr)}header{padding:14px}.metric strong{font-size:22px}}
+</style></head>
+<body>
+<header><div><div class="brand">ЗИФ <span>ПРО</span> 1.0</div><div class="sub">ИНТЕРАКТИВНЫЙ ТРЕНАЖЁР ЗОЛОТОИЗВЛЕКАТЕЛЬНОЙ ФАБРИКИ</div></div><div class="status" id="runStatus">● МОДЕЛЬ ОСТАНОВЛЕНА</div></header>
+<main>
+<section class="metrics">
+ <div class="card metric"><small>Подача руды</small><strong id="mFeed">500 т/ч</strong><small>заданная производительность</small></div>
+ <div class="card metric"><small>Плотность питания флотации</small><strong id="mDensity">— %</strong><small>расчётная модельная оценка</small></div>
+ <div class="card metric"><small>Извлечение Au</small><strong id="mRecovery">— %</strong><small>условный показатель симуляции</small></div>
+ <div class="card metric"><small>Состояние фабрики</small><strong id="mState" class="good">Ожидание</strong><small id="mAlarmCount">0 активных тревог</small></div>
+</section>
+<div class="layout">
+<section class="card"><h2>Технологическая схема</h2>
+<div class="flow" id="flow">
+<div class="unit" data-unit="crusher"><div class="ico">⚙️</div><b>Дробление</b><small>Дробилка · грохот</small></div>
+<div class="unit" data-unit="mill"><div class="ico">🛞</div><b>Измельчение</b><small>Мельница</small></div>
+<div class="unit" data-unit="cyclone"><div class="ico">🧪</div><b>Классификация</b><small>Гидроциклоны</small></div>
+<div class="unit" data-unit="rougher"><div class="ico">〰️</div><b>Основная флотация</b><small>Флотомашины</small></div>
+<div class="unit" data-unit="scavenger"><div class="ico">🔄</div><b>Контрольная</b><small>Флотомашины</small></div>
+<div class="unit" data-unit="cleaner"><div class="ico">✨</div><b>Перечистная</b><small>Флотомашины</small></div>
+<div class="unit" data-unit="tailings"><div class="ico">🌊</div><b>Хвосты</b><small>Насосы · трубопровод</small></div>
+<div class="unit"><div class="ico">📟</div><b>Контрольно-измерительные приборы</b><small>Датчики и сигнализация</small></div>
+</div>
+<p class="muted" style="font-size:12px;margin:14px 0 0">Схема показывает учебную последовательность. В реальной фабрике потоки и возвраты зависят от проектной схемы.</p>
+</section>
+<section class="card"><h2>Пульт оператора</h2><div class="controls">
+<div class="control"><label>Подача руды <b><output id="vFeed">500</output> т/ч</b></label><input id="feed" type="range" min="200" max="900" step="10" value="500"></div>
+<div class="control"><label>Вода в измельчение <b><output id="vWater">35</output> м³/ч</b></label><input id="water" type="range" min="15" max="70" value="35"></div>
+<div class="control"><label>Интенсивность измельчения <b><output id="vGrind">70</output> %</b></label><input id="grind" type="range" min="30" max="100" value="70"></div>
+<div class="control"><label>Давление гидроциклонов <b><output id="vPress">100</output> кПа</b></label><input id="press" type="range" min="60" max="160" value="100"></div>
+<div class="control"><label>Дозирование собирателя <b><output id="vReag">25</output> г/т</b></label><input id="reag" type="range" min="5" max="60" value="25"></div>
+<div class="actions"><button id="start">▶ Запустить фабрику</button><button class="secondary" id="stop">■ Остановить</button><button class="secondary" id="reset">Сброс параметров</button></div>
+</div></section>
+</div>
+<div class="layout">
+<section class="card"><h2>Технологические показатели</h2>
+<div id="indicators"></div>
+</section>
+<section class="card"><h2>Тревоги и журнал событий</h2><div class="log" id="log"><div>13:00:00 · Система готова к запуску.</div><div>13:00:00 · Загружен учебный сценарий «Нормальный режим».</div></div></section>
+</div>
+<section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
+<footer>ЗИФ ПРО 1.0 · Учебная математическая модель. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ids=['feed','water','grind','press','reag']; let running=false,tick=null,task=0,score=0;
+function log(s,cls=''){let d=document.createElement('div');d.className=cls;d.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+s;$('log').prepend(d)}
+function vals(){return Object.fromEntries(ids.map(k=>[k,+$(k).value]))}
+function sync(){let v=vals();$('vFeed').value=v.feed;$('vWater').value=v.water;$('vGrind').value=v.grind;$('vPress').value=v.press;$('vReag').value=v.reag;$('mFeed').textContent=v.feed+' т/ч';calculate()}
+ids.forEach(k=>$(k).addEventListener('input',sync));
+function calculate(){
+ let v=vals(), grindIndex=v.grind/(v.feed/500), waterRatio=v.water/(v.feed/500), density=Math.max(25,Math.min(55,48+(waterRatio-35/500)*.5+(v.feed-500)*-.012));
+ let cyclone=Math.max(0,100-Math.abs(v.press-105)*.8), mill=Math.max(0,100-Math.abs(grindIndex-0.7)*75), reagent=Math.max(0,100-Math.abs(v.reag-28)*1.8);
+ let recovery=Math.max(35,Math.min(94,72+(mill-70)*.09+(cyclone-90)*.07+(reagent-90)*.06-(Math.abs(density-42)*.5)));
+ let alarms=[];if(v.feed>750)alarms.push('Высокая подача руды — проверьте нагрузку измельчения');if(v.press<75||v.press>145)alarms.push('Отклонение давления гидроциклонов');if(v.water<20)alarms.push('Недостаточная подача воды');if(v.reag<10||v.reag>50)alarms.push('Дозирование реагента вне учебного диапазона');
+ $('mDensity').textContent=density.toFixed(1)+' %';$('mRecovery').textContent=recovery.toFixed(1)+' %';
+ $('mState').textContent=alarms.length?'Внимание':'Норма';$('mState').className=alarms.length?'bad':'good';$('mAlarmCount').textContent=alarms.length+' активных тревог';
+ $('indicators').innerHTML=[['Загрузка мельницы',mill],['Работа классификации',cyclone],['Условная эффективность режима реагентов',reagent],['Условная стабильность процесса',Math.max(0,100-alarms.length*22)]].map(([n,x])=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${n}</span><b>${x.toFixed(0)}%</b></div><div class="bar"><i style="width:${x}%"></i></div></div>`).join('');
+ document.querySelectorAll('.unit').forEach(el=>{el.classList.toggle('off',!running);el.classList.toggle('fault',running&&alarms.length&&['mill','cyclone'].includes(el.dataset.unit))});
+ return {v,density,recovery,alarms,mill,cyclone,reagent};
+}
+function start(){if(running)return;running=true;$('runStatus').textContent='● МОДЕЛЬ РАБОТАЕТ';$('runStatus').style.color='var(--green)';log('Запуск технологической модели.');calculate();tick=setInterval(()=>{let r=calculate();if(r.alarms.length)log(r.alarms[0],'alarm')},5000)}
+function stop(){if(!running)return;running=false;clearInterval(tick);$('runStatus').textContent='● МОДЕЛЬ ОСТАНОВЛЕНА';log('Остановка модели оператором.');calculate()}
+$('start').onclick=start;$('stop').onclick=stop;$('reset').onclick=()=>{stop();[500,35,70,100,25].forEach((v,i)=>$(ids[i]).value=v);sync();log('Параметры возвращены к начальному сценарию.')};
+const tasks=[['Стабилизация классификации','Подберите давление гидроциклонов в учебном диапазоне 95–115 кПа и удерживайте процесс без тревог.'],['Контроль подачи воды','Измените подачу воды так, чтобы избежать сигнала о недостаточной воде и сохранить стабильность.'],['Режим реагентного хозяйства','Настройте дозирование собирателя в пределах учебного диапазона и оцените изменение модели извлечения.']];
+$('newTask').onclick=()=>{task=(task+1)%tasks.length;$('taskText').textContent=tasks[task][1];$('taskScore').textContent='Задание '+(task+1)+' из '+tasks.length;log('Выдано задание: '+tasks[task][0])};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+sync();
+</script></body></html>

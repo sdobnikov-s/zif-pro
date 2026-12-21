@@ -1,0 +1,9 @@
+{
+  "name": "ЗИФ ПРО 1.0 — тренажёр оператора",
+  "short_name": "ЗИФ ПРО",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1520",
+  "theme_color": "#102235",
+  "lang": "ru"
+}
