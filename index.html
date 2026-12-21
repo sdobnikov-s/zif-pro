@@ -256,7 +256,7 @@ let hPump=true,hFeedValve=true,hOutValve=true,hFloc=true,hLiveBed=38,hLastTick=D
 function hmiLog(s){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+s;$('hLog').prepend(d)}
 function updateThickenerHmi(){
  const now=Date.now(),dt=Math.min(3,Math.max(0,(now-hLastTick)/1000));hLastTick=now;
- const dens=+$('hDensitySet').value,feed=Math.min(+$('hFeedSet').value,calculatePlantFlows().cleaner*.8);
+ const targetDensity=+$('hDensitySet').value,feed=Math.min(+$('hFeedSet').value,calculatePlantFlows().cleaner*.8),dens=hFloc?targetDensity:Math.max(35,targetDensity-5);
  if(running){const inRate=hFeedValve?feed:0;const outRate=hPump&&hOutValve?Math.max(0,18+dens*.30+(hLiveBed-35)*.25):0;hLiveBed=Math.max(5,Math.min(85,hLiveBed+(inRate-outRate)*0.00015*dt));}
  const bed=hLiveBed;
  const torque=Math.max(5,Math.min(95,12+bed*.72+(feed-120)*.10+(hOutValve?0:12)));
@@ -320,7 +320,7 @@ function calculatePlantFlows(){
  const scavenger=rougher>0&&ok('scavenger')?rougher:0;
  const cleaner=rougher>0&&ok('cleaner')?rougher*.22:0;
  const tailings=rougher>0&&ok('tailings')?rougher*.78:0;
- const filterpress=cleaner>0&&ok('filterpress')&&fpIndex>=0?cleaner*.22:0;
+ const filterpress=cleaner>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?cleaner*.22:0;
  const filtrate=filterpress>0&&ok('filtrate')?filterpress*.45:0;
  plantFlows={crusher,mill,cyclone,rougher,scavenger,cleaner,tailings,filterpress,filtrate};
  return plantFlows;
