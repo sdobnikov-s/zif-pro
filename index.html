@@ -16,7 +16,7 @@ main{max-width:1300px;margin:auto;padding:20px;display:grid;gap:16px}
 h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
 .layout{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:stretch}
-.unit{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;min-height:88px}
+.unit{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center;min-height:88px}.unit.clickable{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(229,184,92,.2)}.unit.clickable:active,.unit.clickable:focus{outline:2px solid var(--gold);outline-offset:2px}
 .unit .ico{font-size:23px}.unit b{display:block;font-size:12px;margin-top:5px}.unit small{font-size:10px;color:var(--muted)}
 .unit.off{opacity:.42}.unit.fault{border-color:var(--red);box-shadow:0 0 0 1px #ff6b6b33}
 .arrow{text-align:center;color:var(--gold);font-size:18px;align-self:center}
@@ -61,6 +61,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <div class="unit" data-unit="filtrate"><div class="ico">💧</div><b>Оборотный фильтрат</b><small>Возврат воды</small></div>
 <div class="unit"><div class="ico">📟</div><b>Контрольно-измерительные приборы</b><small>Датчики и сигнализация</small></div>
 </div>
+<div id="unitInfo" class="filter-stage" aria-live="polite" style="margin-top:14px"><strong id="unitInfoTitle">Выберите участок схемы</strong><p id="unitInfoText" class="filter-note" style="margin:7px 0 0">Нажмите на любой блок технологической схемы, чтобы посмотреть его описание и доступные действия.</p></div>
 <p class="muted" style="font-size:12px;margin:14px 0 0">Схема показывает учебную последовательность. В реальной фабрике потоки и возвраты зависят от проектной схемы.</p>
 </section>
 <section class="card"><h2>Пульт оператора</h2><div class="controls">
@@ -83,7 +84,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <h2>Обезвоживание концентрата · камерный фильтр-пресс</h2>
 <p class="filter-note">Учебная модель обычного камерного фильтр-пресса. Этапы и расчётные показатели условные; это не реальные уставки и не управление промышленным оборудованием. Мембранное дожатие в этой модели не предусмотрено.</p>
 <div class="filter-stage"><div class="muted" style="font-size:11px">ТЕКУЩИЙ ЭТАП ЦИКЛА</div><strong id="fpStage">Ожидание запуска</strong><div class="bar"><i id="fpProgress" style="width:0%"></i></div><div class="filter-note" id="fpDescription">Подготовьте параметры и запустите учебный цикл.</div></div>
-<div class="filter-stage">
+<div class="filter-stage" id="thickenerSection">
 <strong>Связанный участок сгущения</strong>
 <div class="control"><label>Плотность сгущённого концентрата <b><output id="vThickDensity">55</output> %</b></label><input id="thickDensity" type="range" min="40" max="65" value="55"></div>
 <div class="filter-grid">
@@ -186,6 +187,35 @@ $('fpReset').onclick=()=>{fpIndex=-1;fpRender();log('Цикл фильтр-пр�
 ['fpPressure','fpFlow','fpTime','fpCloth','thickDensity'].forEach(k=>$(k).addEventListener('input',fpCalculate));
 $('feed').addEventListener('input',fpCalculate);
 fpCalculate();fpRender();
+
+const unitDetails={
+ crusher:['Дробление','Руда поступает на дробилку и грохот. В учебной модели этот участок пока представлен как информационный узел.'],
+ mill:['Измельчение','Мельница уменьшает крупность руды. На пульте можно менять интенсивность измельчения и подачу воды.'],
+ cyclone:['Классификация','Гидроциклоны разделяют материал по крупности. Давление гидроциклонов задаётся на пульте оператора.'],
+ rougher:['Основная флотация','На основной флотации полезный компонент переходит в пенный продукт вместе с минералами-сопутствующими. Плотность питания и реагентный режим влияют на условный показатель извлечения.'],
+ scavenger:['Контрольная флотация','Контрольная флотация доизвлекает полезный компонент из промежуточного продукта. В текущей версии это учебный информационный узел.'],
+ cleaner:['Перечистная флотация','Перечистная флотация повышает качество концентрата за счёт отделения части пустой породы.'],
+ tailings:['Хвосты','Хвосты — отходящий продукт флотации. В реальной схеме их дальнейшее направление зависит от проекта фабрики.'],
+ thickener:['Сгуститель концентрата','Здесь моделируется сгущение концентрата перед обезвоживанием. Ниже доступны учебная плотность сгущённого продукта и расчёт подачи пульпы.'],
+ filterpress:['Фильтр-пресс','Камерный фильтр-пресс обезвоживает сгущённый концентрат. Можно запустить цикл и последовательно пройти его этапы.'],
+ filtrate:['Оборотный фильтрат','Фильтрат — жидкая фаза после фильтрования. В учебной модели часть воды возвращается в оборотный цикл.']
+};
+function openUnit(key){
+ const item=unitDetails[key];if(!item)return;
+ $('unitInfoTitle').textContent=item[0];
+ $('unitInfoText').textContent=item[1];
+ document.querySelectorAll('.unit[data-unit]').forEach(el=>el.classList.toggle('selected',el.dataset.unit===key));
+ if(key==='thickener')$('thickenerSection').scrollIntoView({behavior:'smooth',block:'center'});
+ if(key==='filterpress')$('filterPress').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelectorAll('.unit[data-unit]').forEach(el=>{
+ el.classList.add('clickable');
+ el.setAttribute('role','button');
+ el.setAttribute('tabindex','0');
+ el.setAttribute('aria-label','Открыть участок: '+(unitDetails[el.dataset.unit]?.[0]||el.dataset.unit));
+ el.onclick=()=>openUnit(el.dataset.unit);
+ el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openUnit(el.dataset.unit)}};
+});
 
 if('serviceWorker' in navigator)window.addEventListener('load',async()=>{
  try{
