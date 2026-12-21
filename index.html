@@ -349,7 +349,7 @@ function updateProcessHmi(){
  $('phDriveState').textContent=s.drive?'● ПРИВОД РАБОТАЕТ':'● ПРИВОД ОСТАНОВЛЕН';$('phDriveState').className='hmi-tag '+(s.drive?'hmi-ok':'hmi-bad');
  $('phValveState').textContent=s.valve?'● ЗАДВИЖКА ОТКРЫТА':'● ЗАДВИЖКА ЗАКРЫТА';$('phValveState').className='hmi-tag '+(s.valve?'hmi-ok':'hmi-warn');
  $('phSpOut').value=s.setpoint;$('phSp').value=s.setpoint;
- const alarms=[];if(!s.drive)alarms.push('Привод остановлен.');if(!s.valve)alarms.push('Задвижка закрыта — поток ограничен.');if(key==='mill'&&values[2]>85)alarms.push('Высокая загрузка мельницы.');if(key==='cyclone'&&values[0]>145)alarms.push('Высокое давление питания гидроциклонов.');
+ const alarms=[];if(running&&(plantFlows[key]||0)===0&&key!=='filtrate')alarms.push('Нет входного потока: проверьте предыдущий участок и блокировки.');if(!s.drive)alarms.push('Привод остановлен.');if(!s.valve)alarms.push('Задвижка закрыта — поток ограничен.');if(key==='mill'&&values[2]>85)alarms.push('Высокая загрузка мельницы.');if(key==='cyclone'&&values[0]>145)alarms.push('Высокое давление питания гидроциклонов.');
  $('phAlarm').textContent=alarms.length?'АКТИВНЫЕ УЧЕБНЫЕ СИГНАЛЫ: '+alarms.join(' '):'Нет активных предупреждений. Оборудование работает в '+(s.auto?'автоматическом':'ручном')+' режиме.';
  $('phAlarm').style.borderLeftColor=alarms.length?'#ff6b6b':'#4bd39a';
  renderProcessLog();
@@ -381,6 +381,7 @@ document.querySelectorAll('.unit[data-unit]').forEach(el=>{
 });
 
 if('serviceWorker' in navigator)window.addEventListener('load',async()=>{
+ sessionStorage.removeItem('zifPwaReloaded');
  try{
   const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
   reg.update().catch(()=>{});
