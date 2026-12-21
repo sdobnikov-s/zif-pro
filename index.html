@@ -113,7 +113,8 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
  <div class="filter-stage"><strong>ЖУРНАЛ СОБЫТИЙ УЧАСТКА</strong><div class="log" id="hLog"><div>Система сгустителя готова. Учебный режим.</div></div></div>
  <p class="filter-note">Это демонстрационный экран АСУ ТП, а не копия конкретной заводской системы. Теги, компоновка, уставки и алгоритмы условные. Для достоверной настройки потребуются паспортные данные оборудования и ваша фактическая технологическая схема.</p>
 </section>
-\n<section class="card" id="filterPress">
+
+<section class="card" id="filterPress">
 <h2>Обезвоживание концентрата · камерный фильтр-пресс</h2>
 <p class="filter-note">Учебная модель обычного камерного фильтр-пресса. Этапы и расчётные показатели условные; это не реальные уставки и не управление промышленным оборудованием. Мембранное дожатие в этой модели не предусмотрено.</p>
 <div class="filter-stage"><div class="muted" style="font-size:11px">ТЕКУЩИЙ ЭТАП ЦИКЛА</div><strong id="fpStage">Ожидание запуска</strong><div class="bar"><i id="fpProgress" style="width:0%"></i></div><div class="filter-note" id="fpDescription">Подготовьте параметры и запустите учебный цикл.</div></div>
@@ -259,7 +260,8 @@ $('valveFeedToggle').onclick=()=>{hFeedValve=!hFeedValve;hmiLog('Задвижк�
 $('valveOutToggle').onclick=()=>{hOutValve=!hOutValve;hmiLog('Задвижка XV-102 '+(hOutValve?'открыта':'закрыта'));updateThickenerHmi()};
 $('flocToggle').onclick=()=>{hFloc=!hFloc;hmiLog('Подача флокулянта '+(hFloc?'включена':'отключена'));updateThickenerHmi()};
 ['hBedSet','hDensitySet','hFeedSet'].forEach(id=>$(id).addEventListener('input',updateThickenerHmi));
-\nfunction openUnit(key){
+
+function openUnit(key){
  const item=unitDetails[key];if(!item)return;
  $('unitInfoTitle').textContent=item[0];
  $('unitInfoText').textContent=item[1];
