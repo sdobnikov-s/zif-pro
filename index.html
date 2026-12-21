@@ -187,6 +187,17 @@ $('fpReset').onclick=()=>{fpIndex=-1;fpRender();log('Цикл фильтр-пр�
 $('feed').addEventListener('input',fpCalculate);
 fpCalculate();fpRender();
 
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)window.addEventListener('load',async()=>{
+ try{
+  const reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});
+  reg.update().catch(()=>{});
+  setInterval(()=>reg.update().catch(()=>{}),60000);
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(sessionStorage.getItem('zifPwaReloaded')==='1')return;
+   sessionStorage.setItem('zifPwaReloaded','1');
+   location.reload();
+  });
+ }catch(e){console.warn('Не удалось проверить обновление приложения',e)}
+});
 sync();
 </script></body></html>
