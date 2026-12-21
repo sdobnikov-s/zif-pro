@@ -56,6 +56,9 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <div class="unit" data-unit="scavenger"><div class="ico">🔄</div><b>Контрольная</b><small>Флотомашины</small></div>
 <div class="unit" data-unit="cleaner"><div class="ico">✨</div><b>Перечистная</b><small>Флотомашины</small></div>
 <div class="unit" data-unit="tailings"><div class="ico">🌊</div><b>Хвосты</b><small>Насосы · трубопровод</small></div>
+<div class="unit" data-unit="thickener"><div class="ico">🛢️</div><b>Сгуститель концентрата</b><small>Сгущение пульпы</small></div>
+<div class="unit" data-unit="filterpress"><div class="ico">▤</div><b>Фильтр-пресс</b><small>Обезвоживание</small></div>
+<div class="unit" data-unit="filtrate"><div class="ico">💧</div><b>Оборотный фильтрат</b><small>Возврат воды</small></div>
 <div class="unit"><div class="ico">📟</div><b>Контрольно-измерительные приборы</b><small>Датчики и сигнализация</small></div>
 </div>
 <p class="muted" style="font-size:12px;margin:14px 0 0">Схема показывает учебную последовательность. В реальной фабрике потоки и возвраты зависят от проектной схемы.</p>
@@ -80,6 +83,17 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <h2>Обезвоживание концентрата · камерный фильтр-пресс</h2>
 <p class="filter-note">Учебная модель обычного камерного фильтр-пресса. Этапы и расчётные показатели условные; это не реальные уставки и не управление промышленным оборудованием. Мембранное дожатие в этой модели не предусмотрено.</p>
 <div class="filter-stage"><div class="muted" style="font-size:11px">ТЕКУЩИЙ ЭТАП ЦИКЛА</div><strong id="fpStage">Ожидание запуска</strong><div class="bar"><i id="fpProgress" style="width:0%"></i></div><div class="filter-note" id="fpDescription">Подготовьте параметры и запустите учебный цикл.</div></div>
+<div class="filter-stage">
+<strong>Связанный участок сгущения</strong>
+<div class="control"><label>Плотность сгущённого концентрата <b><output id="vThickDensity">55</output> %</b></label><input id="thickDensity" type="range" min="40" max="65" value="55"></div>
+<div class="filter-grid">
+<div class="filter-stat"><small>Расчётный сухой концентрат от флотации</small><b id="thickSolids">— т/ч</b></div>
+<div class="filter-stat"><small>Подача пульпы из сгустителя</small><b id="thickUnderflow">— усл. т/ч</b></div>
+<div class="filter-stat"><small>Фильтрат в оборот</small><b id="fpReturn">— м³/ч</b></div>
+<div class="filter-stat"><small>Вода на возврате</small><b id="fpReturnPct">— %</b></div>
+</div>
+<p class="filter-note">Для демонстрации принята условная доля концентрата 3% от подачи руды. Это допущение учебной модели, а не фактический выход концентрата вашей фабрики.</p>
+</div>
 <div class="controls">
 <div class="control"><label>Давление подачи <b><output id="vFpPressure">12</output> бар</b></label><input id="fpPressure" type="range" min="6" max="16" value="12"></div>
 <div class="control"><label>Расход пульпы <b><output id="vFpFlow">25</output> м³/ч</b></label><input id="fpFlow" type="range" min="10" max="40" value="25"></div>
@@ -97,7 +111,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 </section>
 
 <section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
-<footer>ЗИФ ПРО 1.0 · Учебная математическая модель. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
+<footer>ЗИФ ПРО 1.1 · Учебная математическая модель. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -137,13 +151,25 @@ function fpCalculate(){
  const v=fpValues();
  $('vFpPressure').value=v.p;$('vFpFlow').value=v.f;$('vFpTime').value=v.t;$('vFpCloth').value=v.c;
  const moisture=Math.max(18,Math.min(38,35-(v.p-8)*0.8-(v.t-5)*0.45+(100-v.c)*0.06));
- const dry=v.f*(v.t/60)*1.3*0.35;
+ const oreFeed=vals().feed;
+ const thickDensity=+$('thickDensity').value;
+ const solidsRate=oreFeed*0.03;
+ const underflowRate=solidsRate/(thickDensity/100);
+ const availableSolids=solidsRate*(v.t/60);
+ const pressSolidsCapacity=v.f*(v.t/60)*0.35;
+ const dry=Math.min(availableSolids,pressSolidsCapacity)*(v.c/100);
  const filtrate=v.f*(v.t/60)*0.65;
  const capacity=dry/((v.t+8)/60);
+ const returnRate=filtrate/((v.t+8)/60);
  $('fpMoisture').textContent=moisture.toFixed(1)+' %';
  $('fpCake').textContent=dry.toFixed(2)+' т';
  $('fpFiltrate').textContent=filtrate.toFixed(2)+' м³';
  $('fpCapacity').textContent=capacity.toFixed(2)+' т/ч';
+ $('vThickDensity').value=thickDensity;
+ $('thickSolids').textContent=solidsRate.toFixed(2)+' т/ч';
+ $('thickUnderflow').textContent=underflowRate.toFixed(2)+' усл. т/ч';
+ $('fpReturn').textContent=returnRate.toFixed(2)+' м³/ч';
+ $('fpReturnPct').textContent='65 %';
  const alarms=[];
  if(v.p<9)alarms.push('Низкое давление: фильтрование может идти медленно.');
  if(v.c<60)alarms.push('Износ или загрязнение ткани: возможны ухудшение фильтрации и повышенная влажность кека.');
@@ -157,7 +183,8 @@ function fpRender(){
 $('fpStart').onclick=()=>{fpIndex=0;fpCycle++;fpRender();fpCalculate();log('Запущен учебный цикл камерного фильтр-пресса №'+fpCycle+'.')};
 $('fpNext').onclick=()=>{if(fpIndex<0)return;if(fpIndex<fpStages.length-1){fpIndex++;fpRender();log('Фильтр-пресс: '+fpStages[fpIndex][0]+'.')}else{fpIndex=-1;fpRender();log('Цикл фильтр-пресса №'+fpCycle+' завершён.');$('fpAlarms').innerHTML='<span class="good">Цикл завершён. Расчётные показатели приведены выше.</span>'}};
 $('fpReset').onclick=()=>{fpIndex=-1;fpRender();log('Цикл фильтр-пресса сброшен.')};
-['fpPressure','fpFlow','fpTime','fpCloth'].forEach(k=>$(k).addEventListener('input',fpCalculate));
+['fpPressure','fpFlow','fpTime','fpCloth','thickDensity'].forEach(k=>$(k).addEventListener('input',fpCalculate));
+$('feed').addEventListener('input',fpCalculate);
 fpCalculate();fpRender();
 
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
