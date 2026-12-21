@@ -52,7 +52,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <main>
 <section class="metrics">
  <div class="card metric"><small>Подача руды</small><strong id="mFeed">500 т/ч</strong><small>заданная производительность</small></div>
- <div class="card metric"><small>Плотность питания флотации</small><strong id="mDensity">— %</strong><small>расчётная модельная оценка</small></div>
+ <div class="card metric"><small>Плотность пульпы выбранного маршрута</small><strong id="mDensity">— %</strong><small>расчётная модельная оценка</small></div>
  <div class="card metric"><small>Извлечение Au</small><strong id="mRecovery">— %</strong><small>условный показатель симуляции</small></div>
  <div class="card metric"><small>Состояние фабрики</small><strong id="mState" class="good">Ожидание</strong><small id="mAlarmCount">0 активных тревог</small></div>
 </section>
@@ -189,7 +189,7 @@ function vals(){return Object.fromEntries(ids.map(k=>[k,+$(k).value]))}
 function sync(){let v=vals();$('vFeed').value=v.feed;$('vWater').value=v.water;$('vGrind').value=v.grind;$('vPress').value=v.press;$('vReag').value=v.reag;$('mFeed').textContent=v.feed+' т/ч';calculate()}
 ids.forEach(k=>$(k).addEventListener('input',sync));
 function calculate(){
- let v=vals(),flows=calculatePlantFlows(),actualFeed=flows.rougher,grindIndex=v.grind/(Math.max(actualFeed,1)/500),waterRatio=v.water/(v.feed/500),density=actualFeed>0?Math.max(25,Math.min(55,48+(waterRatio-35/500)*.5+(actualFeed-500)*-.012)):0;
+ let v=vals(),flows=calculatePlantFlows(),actualFeed=flows.rougher||flows.gravity||flows.cyanide,grindIndex=v.grind/(Math.max(actualFeed,1)/500),waterRatio=v.water/(v.feed/500),density=actualFeed>0?Math.max(25,Math.min(55,48+(waterRatio-35/500)*.5+(actualFeed-500)*-.012)):0;
  let cyclone=Math.max(0,100-Math.abs(v.press-105)*.8), mill=Math.max(0,100-Math.abs(grindIndex-0.7)*75), reagent=Math.max(0,100-Math.abs(v.reag-28)*1.8);
  let recovery=actualFeed>0?Math.max(35,Math.min(94,72+(mill-70)*.09+(cyclone-90)*.07+(reagent-90)*.06-(Math.abs(density-42)*.5))):0;
  let alarms=[];if(running&&actualFeed===0)alarms.push('Нет сквозного потока: проверьте состояние оборудования по технологической цепочке');if(v.feed>750)alarms.push('Высокая подача руды — проверьте нагрузку измельчения');if(v.press<75||v.press>145)alarms.push('Отклонение давления гидроциклонов');if(v.water<20)alarms.push('Недостаточная подача воды');if(v.reag<10||v.reag>50)alarms.push('Дозирование реагента вне учебного диапазона');
