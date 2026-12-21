@@ -26,7 +26,14 @@ h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
 .alarm{color:var(--yellow)}.bad{color:var(--red)}.good{color:var(--green)}
 .bar{height:7px;background:#263b4e;border-radius:10px;overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;background:var(--green)}
 footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
-@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+
+.filter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.filter-stat{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px}
+.filter-stat small{display:block;color:var(--muted);font-size:11px}.filter-stat b{display:block;font-size:20px;margin-top:5px}
+.filter-stage{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin:10px 0}
+.filter-stage strong{color:var(--gold)}.filter-note{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:600px){.filter-grid{grid-template-columns:repeat(2,1fr)}}
+\n@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:460px){main{padding:12px}.flow{grid-template-columns:repeat(2,1fr)}header{padding:14px}.metric strong{font-size:22px}}
 </style></head>
 <body>
@@ -67,7 +74,27 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 </section>
 <section class="card"><h2>Тревоги и журнал событий</h2><div class="log" id="log"><div>13:00:00 · Система готова к запуску.</div><div>13:00:00 · Загружен учебный сценарий «Нормальный режим».</div></div></section>
 </div>
-<section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
+
+<section class="card" id="filterPress">
+<h2>Обезвоживание концентрата · камерный фильтр-пресс</h2>
+<p class="filter-note">Учебная модель обычного камерного фильтр-пресса. Этапы и расчётные показатели условные; это не реальные уставки и не управление промышленным оборудованием. Мембранное дожатие в этой модели не предусмотрено.</p>
+<div class="filter-stage"><div class="muted" style="font-size:11px">ТЕКУЩИЙ ЭТАП ЦИКЛА</div><strong id="fpStage">Ожидание запуска</strong><div class="bar"><i id="fpProgress" style="width:0%"></i></div><div class="filter-note" id="fpDescription">Подготовьте параметры и запустите учебный цикл.</div></div>
+<div class="controls">
+<div class="control"><label>Давление подачи <b><output id="vFpPressure">12</output> бар</b></label><input id="fpPressure" type="range" min="6" max="16" value="12"></div>
+<div class="control"><label>Расход пульпы <b><output id="vFpFlow">25</output> м³/ч</b></label><input id="fpFlow" type="range" min="10" max="40" value="25"></div>
+<div class="control"><label>Время фильтрования <b><output id="vFpTime">12</output> мин</b></label><input id="fpTime" type="range" min="5" max="20" value="12"></div>
+<div class="control"><label>Состояние фильтровальной ткани <b><output id="vFpCloth">90</output> %</b></label><input id="fpCloth" type="range" min="30" max="100" value="90"></div>
+<div class="actions"><button id="fpStart">▶ Начать цикл</button><button class="secondary" id="fpNext" disabled>Следующий этап</button><button class="secondary" id="fpReset">Сброс цикла</button></div>
+</div>
+<div class="filter-grid">
+<div class="filter-stat"><small>Влажность кека</small><b id="fpMoisture">— %</b></div>
+<div class="filter-stat"><small>Сухой концентрат за цикл</small><b id="fpCake">— т</b></div>
+<div class="filter-stat"><small>Расчётный фильтрат</small><b id="fpFiltrate">— м³</b></div>
+<div class="filter-stat"><small>Условная производительность</small><b id="fpCapacity">— т/ч</b></div>
+</div>
+<div id="fpAlarms" class="filter-note">Тревог нет. Показатели будут рассчитаны при запуске цикла.</div>
+</section>
+\n<section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
 <footer>ЗИФ ПРО 1.0 · Учебная математическая модель. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
 </main>
 <script>
@@ -93,6 +120,43 @@ function stop(){if(!running)return;running=false;clearInterval(tick);$('runStatu
 $('start').onclick=start;$('stop').onclick=stop;$('reset').onclick=()=>{stop();[500,35,70,100,25].forEach((v,i)=>$(ids[i]).value=v);sync();log('Параметры возвращены к начальному сценарию.')};
 const tasks=[['Стабилизация классификации','Подберите давление гидроциклонов в учебном диапазоне 95–115 кПа и удерживайте процесс без тревог.'],['Контроль подачи воды','Измените подачу воды так, чтобы избежать сигнала о недостаточной воде и сохранить стабильность.'],['Режим реагентного хозяйства','Настройте дозирование собирателя в пределах учебного диапазона и оцените изменение модели извлечения.']];
 $('newTask').onclick=()=>{task=(task+1)%tasks.length;$('taskText').textContent=tasks[task][1];$('taskScore').textContent='Задание '+(task+1)+' из '+tasks.length;log('Выдано задание: '+tasks[task][0])};
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+const fpStages=[
+ ['Смыкание плит','Гидравлическая система смыкает пакет плит. Проверьте готовность и отсутствие утечек.'],
+ ['Заполнение камер','Пульпа поступает в камеры фильтр-пресса, формируется слой осадка.'],
+ ['Фильтрование под давлением','Жидкая фаза проходит через ткань, твёрдая фаза накапливается в камерах.'],
+ ['Сброс давления','Подача прекращена, давление должно быть безопасно сброшено перед раскрытием.'],
+ ['Раскрытие плит','Пакет плит раскрывается после подтверждения сброса давления.'],
+ ['Выгрузка кека','Осадок выгружается из камер. После выгрузки пресс готовится к следующему циклу.']
+];
+let fpIndex=-1,fpCycle=0;
+function fpValues(){return {p:+$('fpPressure').value,f:+$('fpFlow').value,t:+$('fpTime').value,c:+$('fpCloth').value}}
+function fpCalculate(){
+ const v=fpValues();
+ $('vFpPressure').value=v.p;$('vFpFlow').value=v.f;$('vFpTime').value=v.t;$('vFpCloth').value=v.c;
+ const moisture=Math.max(18,Math.min(38,35-(v.p-8)*0.8-(v.t-5)*0.45+(100-v.c)*0.06));
+ const dry=v.f*(v.t/60)*1.3*0.35;
+ const filtrate=v.f*(v.t/60)*0.65;
+ const capacity=dry/((v.t+8)/60);
+ $('fpMoisture').textContent=moisture.toFixed(1)+' %';
+ $('fpCake').textContent=dry.toFixed(2)+' т';
+ $('fpFiltrate').textContent=filtrate.toFixed(2)+' м³';
+ $('fpCapacity').textContent=capacity.toFixed(2)+' т/ч';
+ const alarms=[];
+ if(v.p<9)alarms.push('Низкое давление: фильтрование может идти медленно.');
+ if(v.c<60)alarms.push('Износ или загрязнение ткани: возможны ухудшение фильтрации и повышенная влажность кека.');
+ if(v.t<7)alarms.push('Короткое время фильтрования: возможно недостаточное обезвоживание.');
+ $('fpAlarms').innerHTML=alarms.length?'<span class="alarm">Учебные предупреждения:</span> '+alarms.join(' '):'<span class="good">По заданным параметрам учебных предупреждений нет.</span>';
+}
+function fpRender(){
+ if(fpIndex<0){$('fpStage').textContent='Ожидание запуска';$('fpDescription').textContent='Подготовьте параметры и запустите учебный цикл.';$('fpProgress').style.width='0%';$('fpNext').disabled=true;return}
+ const s=fpStages[fpIndex];$('fpStage').textContent=(fpIndex+1)+'. '+s[0];$('fpDescription').textContent=s[1];$('fpProgress').style.width=((fpIndex+1)/fpStages.length*100)+'%';$('fpNext').disabled=false;
+}
+$('fpStart').onclick=()=>{fpIndex=0;fpCycle++;fpRender();fpCalculate();log('Запущен учебный цикл камерного фильтр-пресса №'+fpCycle+'.')};
+$('fpNext').onclick=()=>{if(fpIndex<0)return;if(fpIndex<fpStages.length-1){fpIndex++;fpRender();log('Фильтр-пресс: '+fpStages[fpIndex][0]+'.')}else{fpIndex=-1;fpRender();log('Цикл фильтр-пресса №'+fpCycle+' завершён.');$('fpAlarms').innerHTML='<span class="good">Цикл завершён. Расчётные показатели приведены выше.</span>'}};
+$('fpReset').onclick=()=>{fpIndex=-1;fpRender();log('Цикл фильтр-пресса сброшен.')};
+['fpPressure','fpFlow','fpTime','fpCloth'].forEach(k=>$(k).addEventListener('input',fpCalculate));
+fpCalculate();fpRender();
+\nif('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 sync();
 </script></body></html>
