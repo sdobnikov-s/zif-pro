@@ -166,8 +166,8 @@ function calculate(){
  document.querySelectorAll('.unit').forEach(el=>{el.classList.toggle('off',!running);el.classList.toggle('fault',running&&alarms.length&&['mill','cyclone'].includes(el.dataset.unit))});
  return {v,density,recovery,alarms,mill,cyclone,reagent};
 }
-function start(){if(running)return;running=true;$('runStatus').textContent='● МОДЕЛЬ РАБОТАЕТ';$('runStatus').style.color='var(--green)';log('Запуск технологической модели.');calculate();tick=setInterval(()=>{let r=calculate();if(r.alarms.length)log(r.alarms[0],'alarm')},5000)}
-function stop(){if(!running)return;running=false;clearInterval(tick);$('runStatus').textContent='● МОДЕЛЬ ОСТАНОВЛЕНА';log('Остановка модели оператором.');calculate()}
+function start(){if(running)return;running=true;$('runStatus').textContent='● АВТОРЕЖИМ · ФАБРИКА РАБОТАЕТ';$('runStatus').style.color='var(--green)';log('Автоматический запуск технологической модели. Оператор может вмешиваться в работу оборудования.');calculate();tick=setInterval(()=>{let r=calculate();updateThickenerHmi();if(r.alarms.length)log(r.alarms[0],'alarm')},1000)}
+function stop(){if(!running)return;running=false;clearInterval(tick);$('runStatus').textContent='● МОДЕЛЬ ОСТАНОВЛЕНА';log('Оператор остановил технологическую модель.');calculate()}
 $('start').onclick=start;$('stop').onclick=stop;$('reset').onclick=()=>{stop();[500,35,70,100,25].forEach((v,i)=>$(ids[i]).value=v);sync();log('Параметры возвращены к начальному сценарию.')};
 const tasks=[['Стабилизация классификации','Подберите давление гидроциклонов в учебном диапазоне 95–115 кПа и удерживайте процесс без тревог.'],['Контроль подачи воды','Измените подачу воды так, чтобы избежать сигнала о недостаточной воде и сохранить стабильность.'],['Режим реагентного хозяйства','Настройте дозирование собирателя в пределах учебного диапазона и оцените изменение модели извлечения.']];
 $('newTask').onclick=()=>{task=(task+1)%tasks.length;$('taskText').textContent=tasks[task][1];$('taskScore').textContent='Задание '+(task+1)+' из '+tasks.length;log('Выдано задание: '+tasks[task][0])};
@@ -237,16 +237,19 @@ const unitDetails={
 
 function showThickenerHmi(){ $('thickenerHmi').classList.add('active'); $('thickenerHmi').scrollIntoView({behavior:'smooth',block:'start'}); updateThickenerHmi(); }
 function hideThickenerHmi(){ $('thickenerHmi').classList.remove('active'); $('flow').scrollIntoView({behavior:'smooth',block:'start'}); }
-let hPump=true,hFeedValve=true,hOutValve=true,hFloc=true;
+let hPump=true,hFeedValve=true,hOutValve=true,hFloc=true,hLiveBed=38,hLastTick=Date.now();
 function hmiLog(s){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+s;$('hLog').prepend(d)}
 function updateThickenerHmi(){
- const bed=+$('hBedSet').value,dens=+$('hDensitySet').value,feed=+$('hFeedSet').value;
+ const now=Date.now(),dt=Math.min(3,Math.max(0,(now-hLastTick)/1000));hLastTick=now;
+ const dens=+$('hDensitySet').value,feed=+$('hFeedSet').value;
+ if(running){const inRate=hFeedValve?feed:0;const outRate=hPump&&hOutValve?120:0;hLiveBed=Math.max(5,Math.min(85,hLiveBed+(inRate-outRate)*0.00015*dt));}
+ const bed=hLiveBed;
  const torque=Math.max(5,Math.min(95,12+bed*.72+(feed-120)*.10+(hOutValve?0:12)));
  const oil= hPump?Math.round(72+torque*.55):0, rake=hPump?Math.round(18+torque*.48):0;
  const level=Math.max(5,Math.min(98,48+bed*.35+(hFeedValve?feed-120:0)*.12-(hOutValve&&hPump?7:0)));
  const outflow=hPump&&hOutValve?Math.round(18+dens*.30+(bed-35)*.25):0;
  $('hBed').textContent=bed.toFixed(1)+' %';$('hDensity').textContent=dens.toFixed(1)+' %';$('hTorque').textContent=torque.toFixed(0)+' %';$('hOil').textContent=oil+' бар';$('hRake').textContent=rake+' бар';$('hLevel').textContent=level.toFixed(0)+' %';$('hFeed').textContent=(hFeedValve?feed:0)+' м³/ч';$('hOutflow').textContent=outflow+' м³/ч';
- $('hBedSetOut').value=bed;$('hDensitySetOut').value=dens;$('hFeedSetOut').value=feed;
+ $('hBedSetOut').value=Math.round(bed);$('hDensitySetOut').value=dens;$('hFeedSetOut').value=feed;
  $('pumpState').textContent=hPump?'● РАБОТА':'● ОСТАНОВЛЕН';$('pumpState').className='hmi-tag '+(hPump?'hmi-ok':'hmi-bad');$('pumpToggle').textContent=hPump?'Остановить насос':'Запустить насос';$('pumpToggle').className=hPump?'state-on':'state-off';
  $('valveFeedState').textContent=hFeedValve?'● ОТКРЫТА 100%':'● ЗАКРЫТА 0%';$('valveFeedToggle').textContent=hFeedValve?'Закрыть':'Открыть';$('valveFeedToggle').className=hFeedValve?'state-on':'state-off';
  $('valveOutState').textContent=hOutValve?'● ОТКРЫТА 100%':'● ЗАКРЫТА 0%';$('valveOutToggle').textContent=hOutValve?'Закрыть':'Открыть';$('valveOutToggle').className=hOutValve?'state-on':'state-off';
@@ -259,7 +262,7 @@ $('pumpToggle').onclick=()=>{hPump=!hPump;hmiLog(hPump?'Насос P-101 зап�
 $('valveFeedToggle').onclick=()=>{hFeedValve=!hFeedValve;hmiLog('Задвижка XV-101 '+(hFeedValve?'открыта':'закрыта'));updateThickenerHmi()};
 $('valveOutToggle').onclick=()=>{hOutValve=!hOutValve;hmiLog('Задвижка XV-102 '+(hOutValve?'открыта':'закрыта'));updateThickenerHmi()};
 $('flocToggle').onclick=()=>{hFloc=!hFloc;hmiLog('Подача флокулянта '+(hFloc?'включена':'отключена'));updateThickenerHmi()};
-['hBedSet','hDensitySet','hFeedSet'].forEach(id=>$(id).addEventListener('input',updateThickenerHmi));
+$('hBedSet').addEventListener('input',()=>{hLiveBed=+$('hBedSet').value;updateThickenerHmi()});['hDensitySet','hFeedSet'].forEach(id=>$(id).addEventListener('input',updateThickenerHmi));
 
 function openUnit(key){
  const item=unitDetails[key];if(!item)return;
@@ -291,4 +294,7 @@ if('serviceWorker' in navigator)window.addEventListener('load',async()=>{
  }catch(e){console.warn('Не удалось проверить обновление приложения',e)}
 });
 sync();
+start();
+updateThickenerHmi();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hLastTick=Date.now();calculate();updateThickenerHmi();if(!running)start();}});
 </script></body></html>
