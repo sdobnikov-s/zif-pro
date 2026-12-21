@@ -177,7 +177,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <div id="fpAlarms" class="filter-note">Тревог нет. Показатели будут рассчитаны при запуске цикла.</div>
 </section>
 
-<section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
+<section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><button id="checkTask">Проверить выполнение</button><span class="muted" id="taskScore">Оценка: пока нет</span></div><div class="filter-note" id="taskFeedback">Выполните условия задания в модели и нажмите «Проверить выполнение». За каждое задание начисляется 10 баллов.</div></section>
 <footer>ЗИФ ПРО 2.0 · Расширенный учебный тренажёр с альтернативными технологическими маршрутами. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
 </main>
 <script>
@@ -196,13 +196,40 @@ function calculate(){
  $('mState').textContent=alarms.length?'Внимание':'Норма';$('mState').className=alarms.length?'bad':'good';$('mAlarmCount').textContent=alarms.length+' активных тревог';
  $('indicators').innerHTML=[['Загрузка мельницы',mill],['Работа классификации',cyclone],['Условная эффективность режима реагентов',reagent],['Условная стабильность процесса',Math.max(0,100-alarms.length*22)]].map(([n,x])=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${n}</span><b>${x.toFixed(0)}%</b></div><div class="bar"><i style="width:${x}%"></i></div></div>`).join('');
  document.querySelectorAll('.unit').forEach(el=>{el.classList.toggle('off',!running);el.classList.toggle('fault',running&&alarms.length&&['mill','cyclone'].includes(el.dataset.unit))});
+ if(typeof renderDispatchBoard==='function')renderDispatchBoard();
  return {v,density,recovery,alarms,mill,cyclone,reagent};
 }
 function start(){if(running)return;running=true;$('runStatus').textContent='● АВТОРЕЖИМ · ФАБРИКА РАБОТАЕТ';$('runStatus').style.color='var(--green)';log('Автоматический запуск технологической модели. Оператор может вмешиваться в работу оборудования.');calculate();tick=setInterval(()=>{let r=calculate();simulationTick();if(r.alarms.length)log(r.alarms[0],'alarm')},1000)}
 function stop(){if(!running)return;running=false;clearInterval(tick);$('runStatus').textContent='● МОДЕЛЬ ОСТАНОВЛЕНА';log('Оператор остановил технологическую модель.');calculate()}
 $('start').onclick=start;$('stop').onclick=stop;$('reset').onclick=()=>{stop();[500,35,70,100,25].forEach((v,i)=>$(ids[i]).value=v);sync();log('Параметры возвращены к начальному сценарию.')};
 const tasks=[['Стабилизация классификации','Откройте гидроциклоны. Подберите давление в учебном диапазоне и добейтесь устойчивого потока.'],['Контроль подачи воды','Измените подачу воды в измельчение и устраните сигнал о недостатке воды.'],['Реагентное хозяйство','Откройте экран реагентного хозяйства, проверьте уровень бака и модельную подачу раствора.'],['Флотация Маломыра','Откройте линию Маломыра. Измените воздух на одной машине и сравните индекс пены и потоки.'],['Аварийный останов насоса','В ручном режиме остановите насос выбранного участка и проследите, где исчезает поток.'],['Сгуститель','Измените уставку плотности и оцените влияние на расход разгрузки и массу постели.'],['Фильтр-пресс','Пройдите учебный цикл от смыкания плит до выгрузки кека.'],['Гравитационное обогащение','Откройте отдельную гравитационную ветвь и изучите условное извлечение свободного золота.'],['Выщелачивание','Откройте гидрометаллургический модуль и изучите влияние уставки на pH и условные показатели.'],['Сорбция CIL / CIP','Проследите условный поток от выщелачивания к сорбционным танкам и остановите мешалку для наблюдения.'],['Электролиз и плавка','Откройте экраны электролиза и плавки, сравните параметры осаждения и выхода сплава.'],['Лабораторный баланс','Сравните анализы питания, концентрата и хвостов на учебном экране лаборатории.']];
-$('newTask').onclick=()=>{task=(task+1)%tasks.length;$('taskText').textContent=tasks[task][1];$('taskScore').textContent='Задание '+(task+1)+' из '+tasks.length;log('Выдано задание: '+tasks[task][0])};
+const completedTasks=new Set();
+function taskIsComplete(){
+ const v=vals(),keys=Object.keys(processCatalog);
+ if(task===0)return running&&v.press>=85&&v.press<=125&&(plantFlows.cyclone||0)>0;
+ if(task===1)return running&&v.water>=20;
+ if(task===2)return running&&processState.reagents?.drive&&processState.reagents?.valve;
+ if(task===3)return running&&malDeviceState&&(!malDeviceState.FV201||!malDeviceState.AG201||!malDeviceState.AG202);
+ if(task===4)return running&&keys.some(k=>processState[k]&&!processState[k].drive&&(plantFlows[k]||0)===0);
+ if(task===5)return hPump&&hOutValve&&hLiveBed>20;
+ if(task===6)return fpCycle>0;
+ if(task===7)return running&&processState.gravity?.drive&&processState.gravity?.valve&&(plantFlows.gravity||0)>0;
+ if(task===8)return running&&processState.cyanide?.drive&&processState.cyanide?.valve;
+ if(task===9)return running&&processState.adsorption?.drive&&processState.adsorption?.valve;
+ if(task===10)return running&&processState.electrowinning?.drive&&processState.smelting?.drive;
+ if(task===11)return running&&processState.lab?.drive&&processState.lab?.valve;
+ return false;
+}
+function renderTaskState(){
+ $('taskScore').textContent='Баллы: '+score+' · Выполнено: '+completedTasks.size+'/'+tasks.length;
+}
+$('checkTask').onclick=()=>{
+ if(completedTasks.has(task)){ $('taskFeedback').textContent='Это задание уже засчитано. Выберите следующее.';return; }
+ if(taskIsComplete()){completedTasks.add(task);score+=10;$('taskFeedback').textContent='Задание выполнено! Начислено 10 баллов. Можно переходить дальше.';log('Задание выполнено: '+tasks[task][0]+' · +10 баллов','good');renderTaskState();}
+ else $('taskFeedback').textContent='Пока не выполнено. Проверьте условия задания и состояние оборудования; некоторые задания требуют работающей модели.';
+};
+$('newTask').onclick=()=>{task=(task+1)%tasks.length;$('taskText').textContent=tasks[task][1];$('taskFeedback').textContent=completedTasks.has(task)?'Это задание уже выполнено. Вы можете посмотреть условия или перейти дальше.':'Выполните условия задания в модели и нажмите «Проверить выполнение».';renderTaskState();log('Выдано задание: '+tasks[task][0])};
+renderTaskState();
 
 const fpStages=[
  ['Смыкание плит','Гидравлическая система смыкает пакет плит. Проверьте готовность и отсутствие утечек.'],
@@ -535,10 +562,16 @@ function collectPlantAlarms(){
  Object.keys(processCatalog).forEach(k=>{const s=processState[k];if(!s)return;if(!s.drive)out.push({id:k+'-drive',text:'Привод остановлен',area:dispatchNames[k]||k,level:'critical'});if(!s.valve)out.push({id:k+'-valve',text:'Задвижка закрыта',area:dispatchNames[k]||k,level:'warning'});if(running&&s.drive&&s.valve&&(plantFlows[k]||0)===0&&!['reagents','lab','utilities','filtrate','smelting','electrowinning','elution'].includes(k))out.push({id:k+'-no-flow',text:'Нет расчётного потока',area:dispatchNames[k]||k,level:'warning'});});
  return out;
 }
+const dispatchSeen=new Set();
 function renderDispatchBoard(){
  const box=$('dispatchUnits'),alarms=collectPlantAlarms();if(!box)return;
+ const liveIds=new Set(alarms.map(a=>a.id));
+ dispatchAck.forEach(id=>{if(!liveIds.has(id))dispatchAck.delete(id)});
+ dispatchSeen.forEach(id=>{if(!liveIds.has(id))dispatchSeen.delete(id)});
+ alarms.forEach(a=>{if(!dispatchSeen.has(a.id)){dispatchSeen.add(a.id);log((a.level==='critical'?'АВАРИЯ: ':'Предупреждение: ')+a.area+' · '+a.text,'alarm')}});
  box.innerHTML=Object.keys(dispatchNames).map(k=>{const s=processState[k],active=k==='thickener'?hPump&&hFeedValve:(s?s.drive&&s.valve:true),flow=k==='thickener'?'—':Math.round(plantFlows[k]||0)+' т/ч',fault=alarms.some(a=>a.area===dispatchNames[k]);return '<button type="button" class="dispatch-unit '+(fault?'fault':(!running?'offline':''))+'" data-dispatch-unit="'+k+'"><b>'+dispatchNames[k]+'</b><small>'+flow+'</small><div class="dispatch-state">'+(fault?'ТРЕВОГА':!running?'ОЖИДАНИЕ':active?'РАБОТА':'ОСТАНОВ / БЛОКИРОВКА')+'</div></button>'}).join('');
- const active=alarms.filter(a=>!dispatchAck.has(a.id));$('dispatchAlarmSummary').textContent=active.length+' активных · '+dispatchAck.size+' квитировано';$('dispatchAlarms').innerHTML=active.length?active.slice(0,8).map(a=>'<div class="dispatch-alarm '+(a.level==='critical'?'critical':'')+'"><b>'+a.text+'</b><small>'+a.area+' · '+(a.level==='critical'?'АВАРИЯ':'ПРЕДУПРЕЖДЕНИЕ')+'</small><button type="button" data-ack-alarm="'+a.id+'">Квитировать</button></div>').join(''):'<div class="filter-note">Нет активных сигналов.</div>';
+ const active=alarms.filter(a=>!dispatchAck.has(a.id));$('dispatchAlarmSummary').textContent=active.length+' активных · '+alarms.length+' всего';
+ $('dispatchAlarms').innerHTML=active.length?active.slice(0,8).map(a=>'<div class="dispatch-alarm '+(a.level==='critical'?'critical':'')+'"><b>'+a.text+'</b><small>'+a.area+' · '+(a.level==='critical'?'АВАРИЯ':'ПРЕДУПРЕЖДЕНИЕ')+'</small><button type="button" data-ack-alarm="'+a.id+'">Квитировать</button></div>').join(''):'<div class="filter-note">Нет активных сигналов.</div>';
 }
 function simulationTick(){
  if(!running)return;
