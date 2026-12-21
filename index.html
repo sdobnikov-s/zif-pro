@@ -195,7 +195,7 @@ const fpStages=[
  ['Раскрытие плит','Пакет плит раскрывается после подтверждения сброса давления.'],
  ['Выгрузка кека','Осадок выгружается из камер. После выгрузки пресс готовится к следующему циклу.']
 ];
-let fpIndex=-1,fpCycle=0;
+let fpIndex=-1,fpCycle=0,fpAutoElapsed=0;
 function fpValues(){return {p:+$('fpPressure').value,f:+$('fpFlow').value,t:+$('fpTime').value,c:+$('fpCloth').value}}
 function fpCalculate(){
  const v=fpValues();
@@ -256,7 +256,7 @@ let hPump=true,hFeedValve=true,hOutValve=true,hFloc=true,hLiveBed=38,hLastTick=D
 function hmiLog(s){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+s;$('hLog').prepend(d)}
 function updateThickenerHmi(){
  const now=Date.now(),dt=Math.min(3,Math.max(0,(now-hLastTick)/1000));hLastTick=now;
- const dens=+$('hDensitySet').value,feed=+$('hFeedSet').value;
+ const dens=+$('hDensitySet').value,feed=Math.min(+$('hFeedSet').value,calculatePlantFlows().cleaner*.2);
  if(running){const inRate=hFeedValve?feed:0;const outRate=hPump&&hOutValve?120:0;hLiveBed=Math.max(5,Math.min(85,hLiveBed+(inRate-outRate)*0.00015*dt));}
  const bed=hLiveBed;
  const torque=Math.max(5,Math.min(95,12+bed*.72+(feed-120)*.10+(hOutValve?0:12)));
@@ -292,6 +292,7 @@ const processCatalog={
  filterpress:{title:'ОБЕЗВОЖИВАНИЕ · ФИЛЬТР-ПРЕСС',tag:'FP-01',desc:'Камерный фильтр-пресс',nodes:['Сгуститель','Подающий насос','Камерный пресс','Кек / фильтрат'],drive:'Подающий насос фильтр-пресса',valve:'Подача пульпы',sensors:[['Давление фильтрования','бар'],['Расход пульпы','м³/ч'],['Влажность кека','%'],['Состояние цикла','%']]}
 };
 const processState={};
+let plantFlows={crusher:500,mill:500,cyclone:500,rougher:500,scavenger:500,cleaner:500,tailings:500,filtrate:0,filterpress:0};
 Object.keys(processCatalog).forEach(k=>processState[k]={auto:true,drive:true,valve:true,setpoint:k==='crusher'?500:k==='mill'?70:k==='cyclone'?100:k==='filterpress'?12:60,events:[]});
 let activeProcess='';
 function processLog(message){const s=processState[activeProcess];if(!s)return;s.events.unshift(new Date().toLocaleTimeString('ru-RU')+' · '+message);s.events=s.events.slice(0,20);renderProcessLog()}
@@ -310,17 +311,32 @@ function openProcessHmi(key){
  $('phBack').onclick=()=>{$('processHmi').classList.remove('active');$('flow').scrollIntoView({behavior:'smooth',block:'start'})};
  updateProcessHmi();renderProcessLog();
 }
+function calculatePlantFlows(){
+ const v=vals(),ok=k=>processState[k].drive&&processState[k].valve;
+ const crusher=running&&ok('crusher')?v.feed:0;
+ const mill=crusher>0&&ok('mill')?crusher:0;
+ const cyclone=mill>0&&ok('cyclone')?mill:0;
+ const rougher=cyclone>0&&ok('rougher')?cyclone:0;
+ const scavenger=rougher>0&&ok('scavenger')?rougher:0;
+ const cleaner=rougher>0&&ok('cleaner')?rougher*.22:0;
+ const tailings=rougher>0&&ok('tailings')?rougher*.78:0;
+ const filterpress=cleaner>0&&ok('filterpress')&&fpIndex>=0?cleaner*.22:0;
+ const filtrate=filterpress>0&&ok('filtrate')?filterpress*.45:0;
+ plantFlows={crusher,mill,cyclone,rougher,scavenger,cleaner,tailings,filterpress,filtrate};
+ return plantFlows;
+}
 function processMeasurements(key){
- const s=processState[key],v=vals(),on=s.drive&&s.valve;
- const base={crusher:[on?v.feed:0,on?Math.round(85+v.feed*.12):0,on?Math.round(45+v.feed*.035):0, on?Math.max(1,Math.round(18-v.grind*.08)):0],
- mill:[on?v.feed:0,on?Math.round(180+v.feed*.45):0,on?Math.round(45+v.grind*.35):0,on?v.water:0],
- cyclone:[s.drive?Math.round(v.press*.92):0,s.drive?Math.round(v.feed*.22):0,s.drive?Math.round(38+v.water*.12):0,s.valve?Math.round(48+v.feed*.025):0],
- rougher:[s.drive?Math.round(55+(v.water-35)*.2):0,s.valve?Math.round(800+s.setpoint*12):0,s.drive?Math.round(v.feed*.2):0,v.reag],
- scavenger:[s.drive?Math.round(50+s.setpoint*.1):0,s.valve?Math.round(650+s.setpoint*10):0,s.drive?Math.round(v.feed*.08):0,s.drive?100:0],
- cleaner:[s.drive?Math.round(48+s.setpoint*.12):0,s.valve?Math.round(500+s.setpoint*8):0,s.drive?Math.round(v.feed*.04):0,s.drive?Math.round(82-(v.feed-500)*.02):0],
- tailings:[s.valve?Math.round(45+(v.feed-500)*.04):0,s.drive?Math.round(3.2+s.setpoint*.025):0,on?Math.round(v.feed*.18):0,s.drive?Math.round(65+v.feed*.08):0],
- filtrate:[s.valve?Math.round(60+s.setpoint*.1):0,s.drive?Math.round(2.5+s.setpoint*.02):0,on?Math.round(25+s.setpoint*.6):0,s.drive?Math.round(45+s.setpoint*.4):0],
- filterpress:[s.drive?Math.round(6+s.setpoint*.08):0,on?Math.round(18+s.setpoint*.25):0,Math.round(30+(100-s.setpoint)*.04):0,s.drive?75:0]};
+ const s=processState[key],v=vals(),flow=plantFlows[key]||0,on=s.drive&&s.valve&&flow>0;
+ const base={
+ crusher:[flow, on?Math.round(85+flow*.12):0,on?Math.round(45+flow*.035):0,on?Math.max(1,Math.round(18-v.grind*.08)):0],
+ mill:[flow,on?Math.round(180+flow*.45):0,on?Math.round(45+v.grind*.35):0,on?v.water:0],
+ cyclone:[s.drive&&flow?Math.round(v.press*.92):0,flow?Math.round(flow*.22):0,flow?Math.round(38+v.water*.12):0,flow?Math.round(48+flow*.025):0],
+ rougher:[flow?Math.round(55+(v.water-35)*.2):0,flow?Math.round(800+s.setpoint*12):0,flow?Math.round(flow*.2):0,flow?v.reag:0],
+ scavenger:[flow?Math.round(50+s.setpoint*.1):0,flow?Math.round(650+s.setpoint*10):0,flow?Math.round(flow*.08):0,flow?100:0],
+ cleaner:[flow?Math.round(48+s.setpoint*.12):0,flow?Math.round(500+s.setpoint*8):0,flow?Math.round(flow*.04):0,flow?Math.round(82-(v.feed-500)*.02):0],
+ tailings:[flow?Math.round(45+(v.feed-500)*.04):0,s.drive&&flow?Math.round(3.2+s.setpoint*.025):0,flow?Math.round(flow*.18):0,s.drive&&flow?Math.round(65+flow*.08):0],
+ filtrate:[flow?Math.round(60+s.setpoint*.1):0,s.drive&&flow?Math.round(2.5+s.setpoint*.02):0,flow?Math.round(flow*.6):0,s.drive&&flow?Math.round(45+s.setpoint*.4):0],
+ filterpress:[s.drive&&flow?Math.round(6+s.setpoint*.08):0,flow?Math.round(flow*.25):0,flow?Math.round(30+(100-s.setpoint)*.04):0,flow?75:0]};
  return base[key]||[0,0,0,0];
 }
 function updateProcessHmi(){
@@ -332,7 +348,7 @@ function updateProcessHmi(){
  $('phMode').textContent=s.auto?'● АВТОМАТИЧЕСКИЙ':'● РУЧНОЙ';$('phMode').className='hmi-tag '+(s.auto?'hmi-ok':'hmi-warn');
  $('phDriveState').textContent=s.drive?'● ПРИВОД РАБОТАЕТ':'● ПРИВОД ОСТАНОВЛЕН';$('phDriveState').className='hmi-tag '+(s.drive?'hmi-ok':'hmi-bad');
  $('phValveState').textContent=s.valve?'● ЗАДВИЖКА ОТКРЫТА':'● ЗАДВИЖКА ЗАКРЫТА';$('phValveState').className='hmi-tag '+(s.valve?'hmi-ok':'hmi-warn');
- $('phSpOut').value=s.setpoint;
+ $('phSpOut').value=s.setpoint;$('phSp').value=s.setpoint;
  const alarms=[];if(!s.drive)alarms.push('Привод остановлен.');if(!s.valve)alarms.push('Задвижка закрыта — поток ограничен.');if(key==='mill'&&values[2]>85)alarms.push('Высокая загрузка мельницы.');if(key==='cyclone'&&values[0]>145)alarms.push('Высокое давление питания гидроциклонов.');
  $('phAlarm').textContent=alarms.length?'АКТИВНЫЕ УЧЕБНЫЕ СИГНАЛЫ: '+alarms.join(' '):'Нет активных предупреждений. Оборудование работает в '+(s.auto?'автоматическом':'ручном')+' режиме.';
  $('phAlarm').style.borderLeftColor=alarms.length?'#ff6b6b':'#4bd39a';
@@ -341,7 +357,10 @@ function updateProcessHmi(){
 function simulationTick(){
  if(!running)return;
  Object.keys(processCatalog).forEach(k=>{if(processState[k].auto){processState[k].drive=true;processState[k].valve=true}});
- updateThickenerHmi();updateProcessHmi();
+ calculatePlantFlows();
+ if(fpIndex<0){fpIndex=0;fpCycle++;fpAutoElapsed=0;fpRender();}
+ else {fpAutoElapsed++;if(fpAutoElapsed>=4){fpAutoElapsed=0;if(fpIndex<fpStages.length-1){fpIndex++;fpRender()}else{fpIndex=0;fpCycle++;fpRender();log('Автоматический запуск цикла фильтр-пресса №'+fpCycle+'.')}}}
+ fpCalculate();updateThickenerHmi();updateProcessHmi();
 }
 
 function openUnit(key){
