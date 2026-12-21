@@ -296,5 +296,5 @@ if('serviceWorker' in navigator)window.addEventListener('load',async()=>{
 sync();
 start();
 updateThickenerHmi();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){hLastTick=Date.now();calculate();updateThickenerHmi();if(!running)start();}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){hLastTick=Date.now();calculate();updateThickenerHmi();}});
 </script></body></html>
