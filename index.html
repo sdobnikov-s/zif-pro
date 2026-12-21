@@ -33,7 +33,8 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 .filter-stage{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin:10px 0}
 .filter-stage strong{color:var(--gold)}.filter-note{font-size:12px;color:var(--muted);line-height:1.5}
 @media(max-width:600px){.filter-grid{grid-template-columns:repeat(2,1fr)}}
-\n@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+
+@media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:460px){main{padding:12px}.flow{grid-template-columns:repeat(2,1fr)}header{padding:14px}.metric strong{font-size:22px}}
 </style></head>
 <body>
@@ -94,7 +95,8 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 </div>
 <div id="fpAlarms" class="filter-note">Тревог нет. Показатели будут рассчитаны при запуске цикла.</div>
 </section>
-\n<section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
+
+<section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
 <footer>ЗИФ ПРО 1.0 · Учебная математическая модель. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
 </main>
 <script>
@@ -157,6 +159,7 @@ $('fpNext').onclick=()=>{if(fpIndex<0)return;if(fpIndex<fpStages.length-1){fpInd
 $('fpReset').onclick=()=>{fpIndex=-1;fpRender();log('Цикл фильтр-пресса сброшен.')};
 ['fpPressure','fpFlow','fpTime','fpCloth'].forEach(k=>$(k).addEventListener('input',fpCalculate));
 fpCalculate();fpRender();
-\nif('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 sync();
 </script></body></html>
