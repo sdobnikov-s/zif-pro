@@ -518,10 +518,10 @@ function calculatePlantFlows(){
  plantFlows={crusher,mill,cyclone,malomyr,rougher,scavenger,cleaner,tailings,filterpress,filtrate,gravity:0,cyanide:0,adsorption:0,elution:0,electrowinning:0,smelting:0,reagents:0,lab:0,utilities:0};
  if(typeof calculateMalBalance==='function'){
   const b=calculateMalBalance();
-  plantFlows.rougher=b.sulfideFeed;
-  plantFlows.scavenger=b.sulfideTail;
-  plantFlows.cleaner=b.finalConcentrate;
-  plantFlows.tailings=b.finalTail;
+  plantFlows.rougher=ok('rougher')?b.sulfideFeed:0;
+  plantFlows.scavenger=plantFlows.rougher>0&&ok('scavenger')?b.sulfideTail:0;
+  plantFlows.cleaner=plantFlows.rougher>0&&ok('cleaner')?b.finalConcentrate:0;
+  plantFlows.tailings=plantFlows.rougher>0&&ok('tailings')?b.finalTail:0;
   plantFlows.filterpress=b.finalConcentrate>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?b.finalConcentrate*.75:0;
   plantFlows.filtrate=plantFlows.filterpress>0&&ok('filtrate')?plantFlows.filterpress*.45:0;
  }
