@@ -2,6 +2,7 @@ name: Validate ZIF PRO
 on:
   push:
     branches:
+      - main
       - feature/full-auto-simulation
   pull_request:
     branches:
