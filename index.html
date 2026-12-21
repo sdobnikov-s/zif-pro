@@ -328,7 +328,7 @@ const processCatalog={
 };
 const processState={};
 let plantFlows={crusher:500,mill:500,cyclone:500,malomyr:500,rougher:500,scavenger:500,cleaner:500,tailings:500,filtrate:0,filterpress:0,gravity:0,cyanide:0,adsorption:0,elution:0,electrowinning:0,smelting:0,reagents:0,lab:0,utilities:0};
-Object.keys(processCatalog).forEach(k=>processState[k]={auto:true,drive:true,valve:true,setpoint:k==='crusher'?500:k==='mill'?70:k==='cyclone'?100:k==='filterpress'?12:60,events:[]});
+Object.keys(processCatalog).forEach(k=>processState[k]={auto:true,drive:true,valve:true,setpoint:k==='crusher'?500:k==='mill'?70:k==='cyclone'?100:k==='filterpress'?12:k==='elution'?125:k==='smelting'?1100:k==='cyanide'?65:k==='adsorption'?45:k==='electrowinning'?60:k==='gravity'?50:k==='reagents'?35:k==='lab'?50:k==='utilities'?50:60,events:[]});
 let activeProcess='';
 const processTrendHistory={};
 function renderProcessTrend(key,values){
@@ -435,7 +435,7 @@ function openProcessHmi(key){
  if(key==='malomyr')$('phDiagram').insertAdjacentHTML('beforeend','<div id="malCellDetail"></div>');
  if(key==='malomyr')$('malInstruments').onclick=e=>{const b=e.target.closest('button[data-mal-device]');if(!b)return;const id=b.dataset.malDevice;malDeviceState[id]=b.dataset.malValue==='true';processLog(id+' '+(malDeviceState[id]?'ВКЛЮЧЁН / ОТКРЫТ':'ОСТАНОВЛЕН / ЗАКРЫТ'));updateProcessHmi();};
  $('phDevices').innerHTML='<div class="ph-device"><strong>РЕЖИМ УПРАВЛЕНИЯ</strong><div id="phMode" class="hmi-tag"></div><button id="phModeBtn">Переключить АВТО / РУЧНОЙ</button></div><div class="ph-device"><strong>'+cfg.drive+'</strong><div id="phDriveState" class="hmi-tag"></div><button id="phDriveBtn">Пуск / Стоп</button></div><div class="ph-device"><strong>'+cfg.valve+'</strong><div id="phValveState" class="hmi-tag"></div><button id="phValveBtn">Открыть / Закрыть</button></div><div class="ph-device"><strong>УЧЕБНАЯ АВАРИЯ</strong><div class="hmi-tag">Имитация неисправности привода</div><button id="phFaultBtn" class="danger">Ввести аварию</button></div>';
- $('phSetpoint').innerHTML='<label>Заданное значение <b><output id="phSpOut"></output></b></label><input id="phSp" type="range" min="'+(key==='crusher'?200:key==='mill'?30:key==='cyclone'?60:key==='filterpress'?4:0)+'" max="'+(key==='crusher'?900:key==='mill'?100:key==='cyclone'?160:key==='filterpress'?20:100)+'" value="'+processState[key].setpoint+'">';
+ $('phSetpoint').innerHTML='<label>Заданное значение <b><output id="phSpOut"></output></b></label><input id="phSp" type="range" min="'+(key==='crusher'?200:key==='mill'?30:key==='cyclone'?60:key==='filterpress'?4:key==='elution'?80:key==='smelting'?800:0)+'" max="'+(key==='crusher'?900:key==='mill'?100:key==='cyclone'?160:key==='filterpress'?20:key==='elution'?180:key==='smelting'?1400:100)+'" value="'+processState[key].setpoint+'">';
  $('phModeBtn').onclick=()=>{const s=processState[activeProcess];s.auto=!s.auto;processLog('Режим управления: '+(s.auto?'АВТО':'РУЧНОЙ'));updateProcessHmi()};
  $('phDriveBtn').onclick=()=>{const s=processState[activeProcess];if(s.auto){s.auto=false;processLog('Выбран ручной режим перед управлением приводом')}s.drive=!s.drive;processLog('Привод '+(s.drive?'включён':'остановлен'));updateProcessHmi()};
  $('phValveBtn').onclick=()=>{const s=processState[activeProcess];if(s.auto){s.auto=false;processLog('Выбран ручной режим перед управлением задвижкой')}s.valve=!s.valve;processLog('Задвижка '+(s.valve?'открыта':'закрыта'));updateProcessHmi()};
