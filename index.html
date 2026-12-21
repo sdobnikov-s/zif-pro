@@ -59,7 +59,8 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <div class="unit" data-unit="crusher"><div class="ico">⚙️</div><b>Дробление</b><small>Дробилка · грохот</small></div>
 <div class="unit" data-unit="mill"><div class="ico">🛞</div><b>Измельчение</b><small>Мельница</small></div>
 <div class="unit" data-unit="cyclone"><div class="ico">🧪</div><b>Классификация</b><small>Гидроциклоны</small></div>
-<div class="unit" data-unit="rougher"><div class="ico">〰️</div><b>Основная флотация</b><small>Флотомашины</small></div>
+<div class="unit" data-unit="malomyr"><div class="ico">🏭</div><b>Флотационная линия Маломыр</b><small>Углистная · сульфидная · 2 перечистки</small></div>
+<div class="unit" data-unit="rougher"><div class="ico">〰️</div><b>Основная флотация</b><small>Упрощённый учебный блок</small></div>
 <div class="unit" data-unit="scavenger"><div class="ico">🔄</div><b>Контрольная</b><small>Флотомашины</small></div>
 <div class="unit" data-unit="cleaner"><div class="ico">✨</div><b>Перечистная</b><small>Флотомашины</small></div>
 <div class="unit" data-unit="tailings"><div class="ico">🌊</div><b>Хвосты</b><small>Насосы · трубопровод</small></div>
@@ -69,7 +70,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <div class="unit"><div class="ico">📟</div><b>Контрольно-измерительные приборы</b><small>Датчики и сигнализация</small></div>
 </div>
 <div id="unitInfo" class="filter-stage" aria-live="polite" style="margin-top:14px"><strong id="unitInfoTitle">Выберите участок схемы</strong><p id="unitInfoText" class="filter-note" style="margin:7px 0 0">Нажмите на любой блок технологической схемы, чтобы посмотреть его описание и доступные действия.</p></div>
-<p class="muted" style="font-size:12px;margin:14px 0 0">Схема показывает учебную последовательность. В реальной фабрике потоки и возвраты зависят от проектной схемы.</p>
+<p class="muted" style="font-size:12px;margin:14px 0 0">Для Маломыра добавлен отдельный экран линии по опубликованной аппаратурной схеме (проектные сведения 2016 года). Остальные блоки пока остаются общей учебной моделью и не должны восприниматься как точная копия действующей АСУ ТП.</p>
 </section>
 <section class="card"><h2>Пульт оператора</h2><div class="controls">
 <div class="control"><label>Подача руды <b><output id="vFeed">500</output> т/ч</b></label><input id="feed" type="range" min="200" max="900" step="10" value="500"></div>
@@ -281,6 +282,8 @@ $('hBedSet').addEventListener('input',()=>{hLiveBed=+$('hBedSet').value;updateTh
 
 
 const processCatalog={
+ malomyr:{title:'ФЛОТАЦИОННАЯ ЛИНИЯ МАЛОМЫР',tag:'MAL-FLOT-01',desc:'Углистная флотация → основная и контрольная сульфидная флотация → две перечистки',nodes:['Кондиционирование 72 м³','Углистная флотация OK-70','Основная / контрольная OK-160','Перечистка 1 OK-20','Перечистка 2 OK-10','Сгуститель Ø10 м + пресс-фильтр'],drive:'Привод выбранного флотационного узла',valve:'Подача пульпы на линию',sensors:[['Подача питания','т/ч'],['Уровень пульпы','%'],['Расход воздуха','м³/ч'],['Плотность питания','%']]},
+
  crusher:{title:'ДРОБИЛЬНОЕ ОТДЕЛЕНИЕ',tag:'CRU-01',desc:'Дробилка и грохот',nodes:['Приёмный бункер','Питатель','Дробилка','Грохот'],drive:'Главный привод дробилки',valve:'Питатель подачи',sensors:[['Подача руды','т/ч'],['Ток двигателя','А'],['Загрузка дробилки','%'],['Крупность продукта','мм']]},
  mill:{title:'ОТДЕЛЕНИЕ ИЗМЕЛЬЧЕНИЯ',tag:'MIL-01',desc:'Мельница и система подачи воды',nodes:['Питание','Мельница','Классификация','Слив'],drive:'Привод мельницы',valve:'Подача воды',sensors:[['Подача руды','т/ч'],['Ток двигателя','А'],['Загрузка мельницы','%'],['Расход воды','м³/ч']]},
  cyclone:{title:'КЛАССИФИКАЦИЯ',tag:'CYC-01',desc:'Насосный узел и гидроциклоны',nodes:['Зумпф','Насос питания','Батарея ГЦ','Слив'],drive:'Насос питания ГЦ',valve:'Задвижка питания ГЦ',sensors:[['Давление питания','кПа'],['Расход пульпы','м³/ч'],['Плотность питания','%'],['Уровень зумпфа','%']]},
@@ -292,7 +295,7 @@ const processCatalog={
  filterpress:{title:'ОБЕЗВОЖИВАНИЕ · ФИЛЬТР-ПРЕСС',tag:'FP-01',desc:'Камерный фильтр-пресс',nodes:['Сгуститель','Подающий насос','Камерный пресс','Кек / фильтрат'],drive:'Подающий насос фильтр-пресса',valve:'Подача пульпы',sensors:[['Давление фильтрования','бар'],['Расход пульпы','м³/ч'],['Влажность кека','%'],['Состояние цикла','%']]}
 };
 const processState={};
-let plantFlows={crusher:500,mill:500,cyclone:500,rougher:500,scavenger:500,cleaner:500,tailings:500,filtrate:0,filterpress:0};
+let plantFlows={crusher:500,mill:500,cyclone:500,malomyr:500,rougher:500,scavenger:500,cleaner:500,tailings:500,filtrate:0,filterpress:0};
 Object.keys(processCatalog).forEach(k=>processState[k]={auto:true,drive:true,valve:true,setpoint:k==='crusher'?500:k==='mill'?70:k==='cyclone'?100:k==='filterpress'?12:60,events:[]});
 let activeProcess='';
 function processLog(message){const s=processState[activeProcess];if(!s)return;s.events.unshift(new Date().toLocaleTimeString('ru-RU')+' · '+message);s.events=s.events.slice(0,20);renderProcessLog()}
@@ -300,7 +303,7 @@ function renderProcessLog(){const s=processState[activeProcess];if($('phLog')&&s
 function openProcessHmi(key){
  const cfg=processCatalog[key];if(!cfg)return;activeProcess=key;$('processHmi').classList.add('active');$('thickenerHmi').classList.remove('active');$('processHmi').scrollIntoView({behavior:'smooth',block:'start'});
  $('phTitle').textContent='АСУ ТП · '+cfg.title;$('phTag').textContent='МНЕМОСХЕМА · '+cfg.tag+' · '+cfg.desc;
- $('phDiagram').innerHTML=cfg.nodes.map((n,i)=>'<div class="ph-node"><i>'+(['⬡','⚙','◉','⇢'][i]||'◉')+'</i>'+n+'</div>'+(i<cfg.nodes.length-1?'<span class="ph-pipe">━━▶</span>':'')).join('');
+ $('phDiagram').innerHTML=key==='malomyr'?'<div class="ph-node"><i>🧪</i>Кондиционирование<br>72 м³</div><span class="ph-pipe">━━▶</span><div class="ph-node"><i>◉</i>Углистная флотация<br>2 × OK-70</div><span class="ph-pipe">━━▶</span><div class="ph-node"><i>⚗</i>Перечистка углистого продукта<br>OK-10</div><div class="ph-node"><i>⇢</i>Органический продукт<br>отдельный цикл</div><div class="ph-node"><i>◉</i>Основная + контрольная<br>OK-160</div><span class="ph-pipe">━━▶</span><div class="ph-node"><i>⚙</i>Перечистка 1<br>OK-20</div><span class="ph-pipe">━━▶</span><div class="ph-node"><i>⚙</i>Перечистка 2<br>OK-10</div><span class="ph-pipe">━━▶</span><div class="ph-node"><i>▤</i>Сгуститель Ø10 м<br>+ пресс-фильтр</div><div class="ph-node"><i>🌊</i>Хвосты контрольной флотации → Supaflo Ø24 м → хвостохранилище</div><div class="ph-node"><i>↶</i>Хвосты 1-й перечистки + концентрат 1-й контрольной → возврат в питание основной флотации</div>':cfg.nodes.map((n,i)=>'<div class="ph-node"><i>'+(['⬡','⚙','◉','⇢'][i]||'◉')+'</i>'+n+'</div>'+(i<cfg.nodes.length-1?'<span class="ph-pipe">━━▶</span>':'')).join('');
  $('phDevices').innerHTML='<div class="ph-device"><strong>РЕЖИМ УПРАВЛЕНИЯ</strong><div id="phMode" class="hmi-tag"></div><button id="phModeBtn">Переключить АВТО / РУЧНОЙ</button></div><div class="ph-device"><strong>'+cfg.drive+'</strong><div id="phDriveState" class="hmi-tag"></div><button id="phDriveBtn">Пуск / Стоп</button></div><div class="ph-device"><strong>'+cfg.valve+'</strong><div id="phValveState" class="hmi-tag"></div><button id="phValveBtn">Открыть / Закрыть</button></div><div class="ph-device"><strong>УЧЕБНАЯ АВАРИЯ</strong><div class="hmi-tag">Имитация неисправности привода</div><button id="phFaultBtn" class="danger">Ввести аварию</button></div>';
  $('phSetpoint').innerHTML='<label>Заданное значение <b><output id="phSpOut"></output></b></label><input id="phSp" type="range" min="'+(key==='crusher'?200:key==='mill'?30:key==='cyclone'?60:key==='filterpress'?4:0)+'" max="'+(key==='crusher'?900:key==='mill'?100:key==='cyclone'?160:key==='filterpress'?20:100)+'" value="'+processState[key].setpoint+'">';
  $('phModeBtn').onclick=()=>{const s=processState[activeProcess];s.auto=!s.auto;processLog('Режим управления: '+(s.auto?'АВТО':'РУЧНОЙ'));updateProcessHmi()};
@@ -316,13 +319,14 @@ function calculatePlantFlows(){
  const crusher=running&&ok('crusher')?v.feed:0;
  const mill=crusher>0&&ok('mill')?crusher:0;
  const cyclone=mill>0&&ok('cyclone')?mill:0;
- const rougher=cyclone>0&&ok('rougher')?cyclone:0;
+ const malomyr=cyclone>0&&ok('malomyr')?cyclone:0;
+ const rougher=malomyr>0&&ok('rougher')?malomyr:0;
  const scavenger=rougher>0&&ok('scavenger')?rougher:0;
  const cleaner=rougher>0&&ok('cleaner')?rougher*.22:0;
  const tailings=rougher>0&&ok('tailings')?rougher*.78:0;
  const filterpress=cleaner>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?cleaner*.22:0;
  const filtrate=filterpress>0&&ok('filtrate')?filterpress*.45:0;
- plantFlows={crusher,mill,cyclone,rougher,scavenger,cleaner,tailings,filterpress,filtrate};
+ plantFlows={crusher,mill,cyclone,malomyr,rougher,scavenger,cleaner,tailings,filterpress,filtrate};
  return plantFlows;
 }
 function processMeasurements(key){
@@ -336,7 +340,8 @@ function processMeasurements(key){
  cleaner:[flow?Math.round(48+s.setpoint*.12):0,flow?Math.round(500+s.setpoint*8):0,flow?Math.round(flow*.04):0,flow?Math.round(82-(v.feed-500)*.02):0],
  tailings:[flow?Math.round(45+(v.feed-500)*.04):0,s.drive&&flow?Math.round(3.2+s.setpoint*.025):0,flow?Math.round(flow*.18):0,s.drive&&flow?Math.round(65+flow*.08):0],
  filtrate:[flow?Math.round(60+s.setpoint*.1):0,s.drive&&flow?Math.round(2.5+s.setpoint*.02):0,flow?Math.round(flow*.6):0,s.drive&&flow?Math.round(45+s.setpoint*.4):0],
- filterpress:[s.drive&&flow?Math.round(6+s.setpoint*.08):0,flow?Math.round(flow*.25):0,flow?Math.round(30+(100-s.setpoint)*.04):0,flow?Math.round((fpIndex+1)/fpStages.length*100):0]};
+ filterpress:[s.drive&&flow?Math.round(6+s.setpoint*.08):0,flow?Math.round(flow*.25):0,flow?Math.round(30+(100-s.setpoint)*.04):0,flow?Math.round((fpIndex+1)/fpStages.length*100):0],
+ malomyr:[flow?Math.round(flow):0,flow?Math.round(55+(v.water-35)*.2):0,flow?Math.round(900+s.setpoint*10):0,flow?Math.round(38+v.water*.12):0]};
  return base[key]||[0,0,0,0];
 }
 function updateProcessHmi(){
