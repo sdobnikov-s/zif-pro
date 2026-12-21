@@ -171,11 +171,11 @@ function vals(){return Object.fromEntries(ids.map(k=>[k,+$(k).value]))}
 function sync(){let v=vals();$('vFeed').value=v.feed;$('vWater').value=v.water;$('vGrind').value=v.grind;$('vPress').value=v.press;$('vReag').value=v.reag;$('mFeed').textContent=v.feed+' т/ч';calculate()}
 ids.forEach(k=>$(k).addEventListener('input',sync));
 function calculate(){
- let v=vals(), grindIndex=v.grind/(v.feed/500), waterRatio=v.water/(v.feed/500), density=Math.max(25,Math.min(55,48+(waterRatio-35/500)*.5+(v.feed-500)*-.012));
+ let v=vals(),flows=calculatePlantFlows(),actualFeed=flows.rougher,grindIndex=v.grind/(Math.max(actualFeed,1)/500),waterRatio=v.water/(v.feed/500),density=actualFeed>0?Math.max(25,Math.min(55,48+(waterRatio-35/500)*.5+(actualFeed-500)*-.012)):0;
  let cyclone=Math.max(0,100-Math.abs(v.press-105)*.8), mill=Math.max(0,100-Math.abs(grindIndex-0.7)*75), reagent=Math.max(0,100-Math.abs(v.reag-28)*1.8);
- let recovery=Math.max(35,Math.min(94,72+(mill-70)*.09+(cyclone-90)*.07+(reagent-90)*.06-(Math.abs(density-42)*.5)));
- let alarms=[];if(v.feed>750)alarms.push('Высокая подача руды — проверьте нагрузку измельчения');if(v.press<75||v.press>145)alarms.push('Отклонение давления гидроциклонов');if(v.water<20)alarms.push('Недостаточная подача воды');if(v.reag<10||v.reag>50)alarms.push('Дозирование реагента вне учебного диапазона');
- $('mDensity').textContent=density.toFixed(1)+' %';$('mRecovery').textContent=recovery.toFixed(1)+' %';
+ let recovery=actualFeed>0?Math.max(35,Math.min(94,72+(mill-70)*.09+(cyclone-90)*.07+(reagent-90)*.06-(Math.abs(density-42)*.5)):0;
+ let alarms=[];if(running&&actualFeed===0)alarms.push('Нет сквозного потока: проверьте состояние оборудования по технологической цепочке');if(v.feed>750)alarms.push('Высокая подача руды — проверьте нагрузку измельчения');if(v.press<75||v.press>145)alarms.push('Отклонение давления гидроциклонов');if(v.water<20)alarms.push('Недостаточная подача воды');if(v.reag<10||v.reag>50)alarms.push('Дозирование реагента вне учебного диапазона');
+ $('mFeed').textContent=Math.round(actualFeed)+' т/ч';$('mDensity').textContent=density.toFixed(1)+' %';$('mRecovery').textContent=recovery.toFixed(1)+' %';
  $('mState').textContent=alarms.length?'Внимание':'Норма';$('mState').className=alarms.length?'bad':'good';$('mAlarmCount').textContent=alarms.length+' активных тревог';
  $('indicators').innerHTML=[['Загрузка мельницы',mill],['Работа классификации',cyclone],['Условная эффективность режима реагентов',reagent],['Условная стабильность процесса',Math.max(0,100-alarms.length*22)]].map(([n,x])=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:13px"><span>${n}</span><b>${x.toFixed(0)}%</b></div><div class="bar"><i style="width:${x}%"></i></div></div>`).join('');
  document.querySelectorAll('.unit').forEach(el=>{el.classList.toggle('off',!running);el.classList.toggle('fault',running&&alarms.length&&['mill','cyclone'].includes(el.dataset.unit))});
@@ -256,7 +256,7 @@ let hPump=true,hFeedValve=true,hOutValve=true,hFloc=true,hLiveBed=38,hLastTick=D
 function hmiLog(s){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+s;$('hLog').prepend(d)}
 function updateThickenerHmi(){
  const now=Date.now(),dt=Math.min(3,Math.max(0,(now-hLastTick)/1000));hLastTick=now;
- const dens=+$('hDensitySet').value,feed=Math.min(+$('hFeedSet').value,calculatePlantFlows().cleaner*.2);
+ const dens=+$('hDensitySet').value,feed=Math.min(+$('hFeedSet').value,calculatePlantFlows().cleaner*.8);
  if(running){const inRate=hFeedValve?feed:0;const outRate=hPump&&hOutValve?120:0;hLiveBed=Math.max(5,Math.min(85,hLiveBed+(inRate-outRate)*0.00015*dt));}
  const bed=hLiveBed;
  const torque=Math.max(5,Math.min(95,12+bed*.72+(feed-120)*.10+(hOutValve?0:12)));
@@ -336,7 +336,7 @@ function processMeasurements(key){
  cleaner:[flow?Math.round(48+s.setpoint*.12):0,flow?Math.round(500+s.setpoint*8):0,flow?Math.round(flow*.04):0,flow?Math.round(82-(v.feed-500)*.02):0],
  tailings:[flow?Math.round(45+(v.feed-500)*.04):0,s.drive&&flow?Math.round(3.2+s.setpoint*.025):0,flow?Math.round(flow*.18):0,s.drive&&flow?Math.round(65+flow*.08):0],
  filtrate:[flow?Math.round(60+s.setpoint*.1):0,s.drive&&flow?Math.round(2.5+s.setpoint*.02):0,flow?Math.round(flow*.6):0,s.drive&&flow?Math.round(45+s.setpoint*.4):0],
- filterpress:[s.drive&&flow?Math.round(6+s.setpoint*.08):0,flow?Math.round(flow*.25):0,flow?Math.round(30+(100-s.setpoint)*.04):0,flow?75:0]};
+ filterpress:[s.drive&&flow?Math.round(6+s.setpoint*.08):0,flow?Math.round(flow*.25):0,flow?Math.round(30+(100-s.setpoint)*.04):0,flow?Math.round((fpIndex+1)/fpStages.length*100):0]};
  return base[key]||[0,0,0,0];
 }
 function updateProcessHmi(){
