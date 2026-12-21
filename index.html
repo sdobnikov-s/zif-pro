@@ -36,6 +36,9 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 
 @media(max-width:850px){.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:460px){main{padding:12px}.flow{grid-template-columns:repeat(2,1fr)}header{padding:14px}.metric strong{font-size:22px}}
+
+/* HMI thickener screen */
+.hmi-screen{display:none;background:#07111b;border:1px solid #36536b;border-radius:12px;padding:12px;margin:12px 0;color:#dce8f2}.hmi-screen.active{display:block}.hmi-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #29445b;padding-bottom:10px;margin-bottom:12px}.hmi-title{font-weight:800;letter-spacing:.04em}.hmi-tag{font:11px ui-monospace,monospace;color:#9bb0c2}.hmi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.hmi-value{background:#102334;border:1px solid #29465e;border-radius:7px;padding:9px}.hmi-value small{display:block;color:#9bb0c2;font-size:10px}.hmi-value b{display:block;font:700 20px ui-monospace,monospace;margin-top:5px}.hmi-ok{color:#4bd39a}.hmi-warn{color:#f4c66a}.hmi-bad{color:#ff6b6b}.hmi-diagram{background:#091722;border:1px solid #263f54;border-radius:8px;margin:10px 0;padding:8px;overflow:hidden}.hmi-diagram svg{width:100%;height:auto;display:block;min-width:300px}.hmi-controls{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.hmi-device{background:#102334;border:1px solid #29465e;border-radius:8px;padding:10px}.hmi-device b{display:block;font-size:12px;margin-bottom:7px}.hmi-device button{font-size:11px;padding:7px 9px;margin:2px}.hmi-device button.state-on{background:#28684f;color:#fff}.hmi-device button.state-off{background:#35485a;color:#fff}.hmi-back{background:#263d51;color:#e8f0f7}.hmi-alarm{padding:9px;border-left:3px solid #f4c66a;background:#211f19;font-size:12px;margin:8px 0}.hmi-table{width:100%;border-collapse:collapse;font:11px ui-monospace,monospace}.hmi-table td{padding:7px;border-bottom:1px solid #263f54}.hmi-table td:last-child{text-align:right;color:#f4c66a}@media(max-width:600px){.hmi-grid{grid-template-columns:repeat(2,1fr)}.hmi-controls{grid-template-columns:1fr}.hmi-value b{font-size:17px}}
 </style></head>
 <body>
 <header><div><div class="brand">ЗИФ <span>ПРО</span> 1.0</div><div class="sub">ИНТЕРАКТИВНЫЙ ТРЕНАЖЁР ЗОЛОТОИЗВЛЕКАТЕЛЬНОЙ ФАБРИКИ</div></div><div class="status" id="runStatus">● МОДЕЛЬ ОСТАНОВЛЕНА</div></header>
@@ -80,7 +83,37 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <section class="card"><h2>Тревоги и журнал событий</h2><div class="log" id="log"><div>13:00:00 · Система готова к запуску.</div><div>13:00:00 · Загружен учебный сценарий «Нормальный режим».</div></div></section>
 </div>
 
-<section class="card" id="filterPress">
+
+<section class="hmi-screen" id="thickenerHmi" aria-label="Экран АСУ ТП сгустителя">
+ <div class="hmi-top"><div><div class="hmi-title">АСУ ТП · СГУСТИТЕЛЬ КОНЦЕНТРАТА</div><div class="hmi-tag">УЧЕБНАЯ МНЕМОСХЕМА · TAG: THK-01 · LOCAL</div></div><button class="hmi-back" id="hmiBack">← К технологической схеме</button></div>
+ <div class="hmi-grid">
+  <div class="hmi-value"><small>МАССА ПОСТЕЛИ</small><b id="hBed">38.0 %</b></div><div class="hmi-value"><small>ПЛОТНОСТЬ РАЗГРУЗКИ</small><b id="hDensity">55.0 %</b></div><div class="hmi-value"><small>КРУТЯЩИЙ МОМЕНТ ГРАБЛИН</small><b id="hTorque">18 %</b></div><div class="hmi-value"><small>ДАВЛЕНИЕ МАСЛОСТАНЦИИ</small><b id="hOil">85 бар</b></div>
+  <div class="hmi-value"><small>ДАВЛЕНИЕ НА ПОДЪЁМ ГРАБЛИН</small><b id="hRake">32 бар</b></div><div class="hmi-value"><small>УРОВЕНЬ ПУЛЬПЫ</small><b id="hLevel">62 %</b></div><div class="hmi-value"><small>ПИТАНИЕ СГУСТИТЕЛЯ</small><b id="hFeed">120 м³/ч</b></div><div class="hmi-value"><small>РАСХОД РАЗГРУЗКИ</small><b id="hOutflow">35 м³/ч</b></div>
+ </div>
+ <div class="hmi-diagram"><svg viewBox="0 0 760 340" role="img" aria-label="Мнемосхема сгустителя, трубопроводов, насоса и арматуры"><defs><marker id="hArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#58b9d5"/></marker></defs>
+ <g fill="none" stroke="#58b9d5" stroke-width="5" stroke-linecap="round"><path d="M20 70 H240 V115" marker-end="url(#hArrow)"/><path d="M520 240 H650 V295 H720" marker-end="url(#hArrow)"/><path d="M380 275 V315 H650"/></g>
+ <g stroke="#c1d0dc" stroke-width="3" fill="#142b3d"><path d="M250 115 H510 L480 270 Q380 310 280 270 Z"/><path d="M250 115 Q380 90 510 115" fill="none"/><path d="M260 205 Q380 220 500 205" stroke="#58b9d5" stroke-dasharray="7 5"/><path d="M380 90 V250 M330 245 L430 245 M380 245 L345 265 M380 245 L415 265" stroke="#e5b85c" stroke-width="5"/></g>
+ <g fill="#e5b85c" font-size="13" font-family="monospace"><text x="320" y="55">THK-01</text><text x="292" y="185">СГУСТИТЕЛЬ</text><text x="25" y="52">ПИТАНИЕ</text><text x="575" y="225">РАЗГРУЗКА</text><text x="590" y="315">К НАСОСУ</text></g>
+ <g stroke="#f4c66a" stroke-width="3" fill="#172f43"><path d="M115 58 L130 70 L115 82 Z M145 58 L130 70 L145 82 Z"/><path d="M570 228 L585 240 L570 252 Z M600 228 L585 240 L600 252 Z"/></g>
+ <g fill="#4bd39a" stroke="#4bd39a"><circle cx="650" cy="295" r="20" fill="#173c36"/><path d="M642 285 L660 295 L642 305 Z" fill="#4bd39a"/></g><g fill="#dce8f2" font-size="12" font-family="monospace"><text x="620" y="270">P-101</text><text x="96" y="102">XV-101</text><text x="565" y="270">XV-102</text></g>
+ <g fill="#4bd39a"><circle cx="130" cy="70" r="5"/><circle cx="585" cy="240" r="5"/></g></svg></div>
+ <div class="hmi-tag">УСЛОВНЫЕ ОБОЗНАЧЕНИЯ: линии — трубопроводы; XV — задвижка; P — насос; значения — расчётные учебные сигналы.</div>
+ <div class="hmi-controls" style="margin-top:10px">
+  <div class="hmi-device"><b>НАСОС РАЗГРУЗКИ P-101</b><div id="pumpState" class="hmi-tag hmi-ok">● РАБОТА</div><button id="pumpToggle" class="state-on">Остановить насос</button></div>
+  <div class="hmi-device"><b>ЗАДВИЖКА ПИТАНИЯ XV-101</b><div id="valveFeedState" class="hmi-tag hmi-ok">● ОТКРЫТА 100%</div><button id="valveFeedToggle" class="state-on">Закрыть</button></div>
+  <div class="hmi-device"><b>ЗАДВИЖКА РАЗГРУЗКИ XV-102</b><div id="valveOutState" class="hmi-tag hmi-ok">● ОТКРЫТА 100%</div><button id="valveOutToggle" class="state-on">Закрыть</button></div>
+  <div class="hmi-device"><b>ФЛОКУЛЯНТ F-101</b><div id="flocState" class="hmi-tag hmi-ok">● ПОДАЧА ВКЛЮЧЕНА</div><button id="flocToggle" class="state-on">Отключить подачу</button></div>
+ </div>
+ <div class="filter-stage"><strong>ПАРАМЕТРЫ И РЕГУЛИРОВАНИЕ · УЧЕБНАЯ МОДЕЛЬ</strong>
+  <div class="control"><label>Масса постели <b><output id="hBedSetOut">38</output> %</b></label><input id="hBedSet" type="range" min="10" max="70" value="38"></div>
+  <div class="control"><label>Плотность разгрузки <b><output id="hDensitySetOut">55</output> %</b></label><input id="hDensitySet" type="range" min="35" max="65" value="55"></div>
+  <div class="control"><label>Подача питания <b><output id="hFeedSetOut">120</output> м³/ч</b></label><input id="hFeedSet" type="range" min="40" max="220" value="120"></div>
+ </div>
+ <div id="hAlarms" class="hmi-alarm">Нет активных учебных предупреждений.</div>
+ <div class="filter-stage"><strong>ЖУРНАЛ СОБЫТИЙ УЧАСТКА</strong><div class="log" id="hLog"><div>Система сгустителя готова. Учебный режим.</div></div></div>
+ <p class="filter-note">Это демонстрационный экран АСУ ТП, а не копия конкретной заводской системы. Теги, компоновка, уставки и алгоритмы условные. Для достоверной настройки потребуются паспортные данные оборудования и ваша фактическая технологическая схема.</p>
+</section>
+\n<section class="card" id="filterPress">
 <h2>Обезвоживание концентрата · камерный фильтр-пресс</h2>
 <p class="filter-note">Учебная модель обычного камерного фильтр-пресса. Этапы и расчётные показатели условные; это не реальные уставки и не управление промышленным оборудованием. Мембранное дожатие в этой модели не предусмотрено.</p>
 <div class="filter-stage"><div class="muted" style="font-size:11px">ТЕКУЩИЙ ЭТАП ЦИКЛА</div><strong id="fpStage">Ожидание запуска</strong><div class="bar"><i id="fpProgress" style="width:0%"></i></div><div class="filter-note" id="fpDescription">Подготовьте параметры и запустите учебный цикл.</div></div>
@@ -200,12 +233,38 @@ const unitDetails={
  filterpress:['Фильтр-пресс','Камерный фильтр-пресс обезвоживает сгущённый концентрат. Можно запустить цикл и последовательно пройти его этапы.'],
  filtrate:['Оборотный фильтрат','Фильтрат — жидкая фаза после фильтрования. В учебной модели часть воды возвращается в оборотный цикл.']
 };
-function openUnit(key){
+
+function showThickenerHmi(){ $('thickenerHmi').classList.add('active'); $('thickenerHmi').scrollIntoView({behavior:'smooth',block:'start'}); updateThickenerHmi(); }
+function hideThickenerHmi(){ $('thickenerHmi').classList.remove('active'); $('flow').scrollIntoView({behavior:'smooth',block:'start'}); }
+let hPump=true,hFeedValve=true,hOutValve=true,hFloc=true;
+function hmiLog(s){const d=document.createElement('div');d.textContent=new Date().toLocaleTimeString('ru-RU')+' · '+s;$('hLog').prepend(d)}
+function updateThickenerHmi(){
+ const bed=+$('hBedSet').value,dens=+$('hDensitySet').value,feed=+$('hFeedSet').value;
+ const torque=Math.max(5,Math.min(95,12+bed*.72+(feed-120)*.10+(hOutValve?0:12)));
+ const oil= hPump?Math.round(72+torque*.55):0, rake=hPump?Math.round(18+torque*.48):0;
+ const level=Math.max(5,Math.min(98,48+bed*.35+(hFeedValve?feed-120:0)*.12-(hOutValve&&hPump?7:0)));
+ const outflow=hPump&&hOutValve?Math.round(18+dens*.30+(bed-35)*.25):0;
+ $('hBed').textContent=bed.toFixed(1)+' %';$('hDensity').textContent=dens.toFixed(1)+' %';$('hTorque').textContent=torque.toFixed(0)+' %';$('hOil').textContent=oil+' бар';$('hRake').textContent=rake+' бар';$('hLevel').textContent=level.toFixed(0)+' %';$('hFeed').textContent=(hFeedValve?feed:0)+' м³/ч';$('hOutflow').textContent=outflow+' м³/ч';
+ $('hBedSetOut').value=bed;$('hDensitySetOut').value=dens;$('hFeedSetOut').value=feed;
+ $('pumpState').textContent=hPump?'● РАБОТА':'● ОСТАНОВЛЕН';$('pumpState').className='hmi-tag '+(hPump?'hmi-ok':'hmi-bad');$('pumpToggle').textContent=hPump?'Остановить насос':'Запустить насос';$('pumpToggle').className=hPump?'state-on':'state-off';
+ $('valveFeedState').textContent=hFeedValve?'● ОТКРЫТА 100%':'● ЗАКРЫТА 0%';$('valveFeedToggle').textContent=hFeedValve?'Закрыть':'Открыть';$('valveFeedToggle').className=hFeedValve?'state-on':'state-off';
+ $('valveOutState').textContent=hOutValve?'● ОТКРЫТА 100%':'● ЗАКРЫТА 0%';$('valveOutToggle').textContent=hOutValve?'Закрыть':'Открыть';$('valveOutToggle').className=hOutValve?'state-on':'state-off';
+ $('flocState').textContent=hFloc?'● ПОДАЧА ВКЛЮЧЕНА':'● ПОДАЧА ОТКЛЮЧЕНА';$('flocToggle').textContent=hFloc?'Отключить подачу':'Включить подачу';$('flocToggle').className=hFloc?'state-on':'state-off';
+ const alarms=[];if(torque>65)alarms.push('Высокий расчётный момент граблин — проверить нагрузку постели.');if(!hPump)alarms.push('Насос разгрузки остановлен.');if(!hOutValve)alarms.push('Задвижка разгрузки закрыта — отвод сгущённого продукта прекращён.');if(level>85)alarms.push('Высокий уровень пульпы в сгустителе.');if(!hFloc)alarms.push('Подача флокулянта отключена.');
+ $('hAlarms').textContent=alarms.length?'АКТИВНЫЕ УЧЕБНЫЕ ПРЕДУПРЕЖДЕНИЯ: '+alarms.join(' '):'Нет активных учебных предупреждений.';$('hAlarms').style.borderLeftColor=alarms.length?'#ff6b6b':'#4bd39a';
+}
+$('hmiBack').onclick=hideThickenerHmi;
+$('pumpToggle').onclick=()=>{hPump=!hPump;hmiLog(hPump?'Насос P-101 запущен':'Насос P-101 остановлен');updateThickenerHmi()};
+$('valveFeedToggle').onclick=()=>{hFeedValve=!hFeedValve;hmiLog('Задвижка XV-101 '+(hFeedValve?'открыта':'закрыта'));updateThickenerHmi()};
+$('valveOutToggle').onclick=()=>{hOutValve=!hOutValve;hmiLog('Задвижка XV-102 '+(hOutValve?'открыта':'закрыта'));updateThickenerHmi()};
+$('flocToggle').onclick=()=>{hFloc=!hFloc;hmiLog('Подача флокулянта '+(hFloc?'включена':'отключена'));updateThickenerHmi()};
+['hBedSet','hDensitySet','hFeedSet'].forEach(id=>$(id).addEventListener('input',updateThickenerHmi));
+\nfunction openUnit(key){
  const item=unitDetails[key];if(!item)return;
  $('unitInfoTitle').textContent=item[0];
  $('unitInfoText').textContent=item[1];
  document.querySelectorAll('.unit[data-unit]').forEach(el=>el.classList.toggle('selected',el.dataset.unit===key));
- if(key==='thickener')$('thickenerSection').scrollIntoView({behavior:'smooth',block:'center'});
+ if(key==='thickener')showThickenerHmi();
  if(key==='filterpress')$('filterPress').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.unit[data-unit]').forEach(el=>{
