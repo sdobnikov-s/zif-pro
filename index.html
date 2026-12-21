@@ -69,6 +69,17 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 <div class="unit" data-unit="filtrate"><div class="ico">💧</div><b>Оборотный фильтрат</b><small>Возврат воды</small></div>
 <div class="unit"><div class="ico">📟</div><b>Контрольно-измерительные приборы</b><small>Датчики и сигнализация</small></div>
 </div>
+<div class="filter-stage" style="margin-top:14px"><strong>ДОПОЛНИТЕЛЬНЫЕ ТЕХНОЛОГИЧЕСКИЕ МОДУЛИ</strong><p class="filter-note">Эти блоки открываются как отдельные учебные маршруты. Гравитация и гидрометаллургия CIL/CIP — альтернативные варианты для обучения, а не утверждение, что все они установлены на Маломыре или должны работать одновременно.</p><div class="flow" id="advancedFlow">
+<div class="unit" data-unit="gravity"><div class="ico">⚖️</div><b>Гравитация</b><small>Свободное золото</small></div>
+<div class="unit" data-unit="cyanide"><div class="ico">⚗️</div><b>Выщелачивание</b><small>Гидрометаллургия</small></div>
+<div class="unit" data-unit="adsorption"><div class="ico">🧽</div><b>Сорбция CIL / CIP</b><small>Активированный уголь</small></div>
+<div class="unit" data-unit="elution"><div class="ico">♨️</div><b>Десорбция</b><small>Регенерация угля</small></div>
+<div class="unit" data-unit="electrowinning"><div class="ico">🔋</div><b>Электролиз</b><small>Катодный осадок</small></div>
+<div class="unit" data-unit="smelting"><div class="ico">🔥</div><b>Плавка</b><small>Сплав Доре</small></div>
+<div class="unit" data-unit="reagents"><div class="ico">🧪</div><b>Реагентное хозяйство</b><small>Баки · дозаторы</small></div>
+<div class="unit" data-unit="lab"><div class="ico">🔬</div><b>Лаборатория</b><small>Пробоотбор · анализы</small></div>
+<div class="unit" data-unit="utilities"><div class="ico">⚡</div><b>Вспомогательные системы</b><small>Энергия · воздух · вода</small></div>
+</div></div>
 <div id="unitInfo" class="filter-stage" aria-live="polite" style="margin-top:14px"><strong id="unitInfoTitle">Выберите участок схемы</strong><p id="unitInfoText" class="filter-note" style="margin:7px 0 0">Нажмите на любой блок технологической схемы, чтобы посмотреть его описание и доступные действия.</p></div>
 <p class="muted" style="font-size:12px;margin:14px 0 0">Для Маломыра добавлен отдельный экран линии по опубликованной аппаратурной схеме (проектные сведения 2016 года). Остальные блоки пока остаются общей учебной моделью и не должны восприниматься как точная копия действующей АСУ ТП.</p>
 </section>
@@ -162,7 +173,7 @@ footer{color:var(--muted);font-size:11px;text-align:center;padding:8px}
 </section>
 
 <section class="card"><h2>Учебная задача</h2><p id="taskText">Запустите модель и добейтесь устойчивой работы всех участков. Следите за нагрузкой мельницы, классификацией и плотностью питания флотации.</p><div class="actions"><button class="secondary" id="newTask">Следующее задание</button><span class="muted" id="taskScore">Оценка: пока нет</span></div></section>
-<footer>ЗИФ ПРО 1.1 · Учебная математическая модель. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
+<footer>ЗИФ ПРО 2.0 · Расширенный учебный тренажёр с альтернативными технологическими маршрутами. Не является системой управления промышленным оборудованием и не задаёт реальные производственные уставки.</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -293,10 +304,20 @@ const processCatalog={
  cleaner:{title:'ПЕРЕЧИСТНАЯ ФЛОТАЦИЯ',tag:'FLT-03',desc:'Перечистная флотационная секция',nodes:['Черновой концентрат','Камера 1','Камера 2','Концентрат'],drive:'Мешалки перечистки',valve:'Подача воздуха',sensors:[['Уровень пульпы','%'],['Расход воздуха','м³/ч'],['Подача питания','м³/ч'],['Условное качество','%']]},
  tailings:{title:'ХВОСТОВОЕ ХОЗЯЙСТВО',tag:'TAL-01',desc:'Сбор и перекачка хвостов',nodes:['Хвосты флотации','Зумпф','Насос хвостов','Отвод'],drive:'Насос хвостов',valve:'Задвижка напорной линии',sensors:[['Уровень зумпфа','%'],['Давление нагнетания','бар'],['Расход хвостов','м³/ч'],['Ток насоса','А']]},
  filtrate:{title:'СИСТЕМА ОБОРОТНОЙ ВОДЫ',tag:'WAT-01',desc:'Сбор и возврат фильтрата',nodes:['Фильтрат','Ёмкость','Насос оборотной воды','В производство'],drive:'Насос оборотной воды',valve:'Задвижка подачи воды',sensors:[['Уровень ёмкости','%'],['Давление воды','бар'],['Расход воды','м³/ч'],['Ток насоса','А']]},
- filterpress:{title:'ОБЕЗВОЖИВАНИЕ · ФИЛЬТР-ПРЕСС',tag:'FP-01',desc:'Камерный фильтр-пресс',nodes:['Сгуститель','Подающий насос','Камерный пресс','Кек / фильтрат'],drive:'Подающий насос фильтр-пресса',valve:'Подача пульпы',sensors:[['Давление фильтрования','бар'],['Расход пульпы','м³/ч'],['Влажность кека','%'],['Состояние цикла','%']]}
+ filterpress:{title:'ОБЕЗВОЖИВАНИЕ · ФИЛЬТР-ПРЕСС',tag:'FP-01',desc:'Камерный фильтр-пресс',nodes:['Сгуститель','Подающий насос','Камерный пресс','Кек / фильтрат'],drive:'Подающий насос фильтр-пресса',valve:'Подача пульпы',sensors:[['Давление фильтрования','бар'],['Расход пульпы','м³/ч'],['Влажность кека','%'],['Состояние цикла','%']]},
+
+ gravity:{title:'ГРАВИТАЦИОННОЕ ОБОГАЩЕНИЕ · УЧЕБНЫЙ МОДУЛЬ',tag:'GRV-01',desc:'Предварительное извлечение свободного золота; отдельная альтернативная ветвь',nodes:['Питание классификатора','Концентратор','Промывка концентрата','Гравитационные хвосты'],drive:'Привод концентратора',valve:'Подача пульпы',sensors:[['Подача питания','т/ч'],['Плотность питания','%'],['Расход воды','м³/ч'],['Условное извлечение Au','%']]},
+ cyanide:{title:'ГИДРОМЕТАЛЛУРГИЯ · ВЫЩЕЛАЧИВАНИЕ',tag:'CYN-01',desc:'Отдельная учебная схема цианирования; не часть подтверждённой схемы Маломыра',nodes:['Подготовка пульпы','Регулирование pH','Реактор выщелачивания','Пульпа на сорбцию'],drive:'Мешалка реактора',valve:'Подача пульпы / реагента',sensors:[['Подача пульпы','т/ч'],['pH пульпы','ед. pH'],['Растворённый кислород','мг/л'],['Условное время контакта','ч']]},
+ adsorption:{title:'СОРБЦИЯ ЗОЛОТА · CIL / CIP',tag:'ADS-01',desc:'Учебный сорбционный модуль с активированным углём',nodes:['Сорбционный танк 1','Сорбционный танк 2','Межстадийные грохоты','Насыщенный уголь'],drive:'Мешалки сорбционных танков',valve:'Перекачка пульпы',sensors:[['Подача пульпы','т/ч'],['Уголь в пульпе','г/л'],['Условная концентрация Au','мг/л'],['Состояние грохотов','%']]},
+ elution:{title:'ДЕСОРБЦИЯ · РЕГЕНЕРАЦИЯ УГЛЯ',tag:'ELU-01',desc:'Учебный блок элюирования насыщенного угля',nodes:['Колонна десорбции','Нагрев раствора','Циркуляционный насос','Электролит на осаждение'],drive:'Циркуляционный насос',valve:'Подача элюента',sensors:[['Температура раствора','°C'],['Давление колонны','бар'],['Расход элюента','м³/ч'],['Условная загрузка Au','г/л']]},
+ electrowinning:{title:'ЭЛЕКТРОЛИЗ · ОСАЖДЕНИЕ ЗОЛОТА',tag:'EW-01',desc:'Электрохимическое осаждение металлов из продуктивного раствора',nodes:['Продуктивный раствор','Электролизёр','Катодный осадок','Отработанный электролит'],drive:'Выпрямитель / токовая цепь',valve:'Подача электролита',sensors:[['Напряжение','В'],['Ток','А'],['Температура электролита','°C'],['Условный выход осадка','кг/цикл']]},
+ smelting:{title:'ПЛАВКА · ПОЛУЧЕНИЕ СПЛАВА',tag:'SME-01',desc:'Учебный модуль подготовки и плавки катодного осадка / концентрата',nodes:['Подготовка осадка','Плавильная печь','Разливка','Слиток Доре'],drive:'Печь / нагрев',valve:'Подача шихты',sensors:[['Температура печи','°C'],['Масса шихты','кг'],['Время плавки','мин'],['Выход сплава','кг']]},
+ reagents:{title:'РЕАГЕНТНОЕ ХОЗЯЙСТВО',tag:'RGT-01',desc:'Приготовление, хранение и дозирование технологических растворов',nodes:['Приём реагента','Бак приготовления','Мешалка','Дозировочные насосы'],drive:'Мешалка бака',valve:'Дозирование в процесс',sensors:[['Уровень бака','%'],['Концентрация раствора','%'],['Расход раствора','л/ч'],['Состояние дозатора','%']]},
+ lab:{title:'ТЕХНОЛОГИЧЕСКАЯ ЛАБОРАТОРИЯ',tag:'LAB-01',desc:'Учебный экран пробоотбора, анализа и контроля баланса металла',nodes:['Точка пробоотбора','Подготовка пробы','Анализ Au','Расчёт извлечения'],drive:'Подготовка / анализатор',valve:'Пробоотбор',sensors:[['Проба питания','г/т'],['Проба концентрата','г/т'],['Проба хвостов','г/т'],['Расчётное извлечение','%']]},
+ utilities:{title:'ЭНЕРГОХОЗЯЙСТВО И ВСПОМОГАТЕЛЬНЫЕ СИСТЕМЫ',tag:'UTL-01',desc:'Электроснабжение, сжатый воздух, техническая и оборотная вода',nodes:['Электрощитовая','Компрессорная','Насосная вода','Распределительные коллекторы'],drive:'Компрессор / насос',valve:'Распределительная арматура',sensors:[['Напряжение сети','В'],['Давление воздуха','бар'],['Давление воды','бар'],['Уровень резервуара','%']]}
 };
 const processState={};
-let plantFlows={crusher:500,mill:500,cyclone:500,malomyr:500,rougher:500,scavenger:500,cleaner:500,tailings:500,filtrate:0,filterpress:0};
+let plantFlows={crusher:500,mill:500,cyclone:500,malomyr:500,rougher:500,scavenger:500,cleaner:500,tailings:500,filtrate:0,filterpress:0,gravity:0,cyanide:0,adsorption:0,elution:0,electrowinning:0,smelting:0,reagents:0,lab:0,utilities:0};
 Object.keys(processCatalog).forEach(k=>processState[k]={auto:true,drive:true,valve:true,setpoint:k==='crusher'?500:k==='mill'?70:k==='cyclone'?100:k==='filterpress'?12:60,events:[]});
 let activeProcess='';
 function processLog(message){const s=processState[activeProcess];if(!s)return;s.events.unshift(new Date().toLocaleTimeString('ru-RU')+' · '+message);s.events=s.events.slice(0,20);renderProcessLog()}
@@ -419,7 +440,7 @@ function calculatePlantFlows(){
  const tailings=rougher>0&&ok('tailings')?rougher*.78:0;
  const filterpress=cleaner>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?cleaner*.22:0;
  const filtrate=filterpress>0&&ok('filtrate')?filterpress*.45:0;
- plantFlows={crusher,mill,cyclone,malomyr,rougher,scavenger,cleaner,tailings,filterpress,filtrate};
+ plantFlows={crusher,mill,cyclone,malomyr,rougher,scavenger,cleaner,tailings,filterpress,filtrate,gravity:cyclone*.08,cyanide:cyclone*.92,adsorption:cyclone*.92,elution:cleaner*.15,electrowinning:cleaner*.12,smelting:cleaner*.1,reagents:running?1:0,lab:running?1:0,utilities:running?1:0};
  if(typeof calculateMalBalance==='function'){
   const b=calculateMalBalance();
   plantFlows.rougher=b.sulfideFeed;
@@ -443,7 +464,16 @@ function processMeasurements(key){
  tailings:[flow?Math.round(45+(v.feed-500)*.04):0,s.drive&&flow?Math.round(3.2+s.setpoint*.025):0,flow?Math.round(flow*.18):0,s.drive&&flow?Math.round(65+flow*.08):0],
  filtrate:[flow?Math.round(60+s.setpoint*.1):0,s.drive&&flow?Math.round(2.5+s.setpoint*.02):0,flow?Math.round(flow*.6):0,s.drive&&flow?Math.round(45+s.setpoint*.4):0],
  filterpress:[s.drive&&flow?Math.round(6+s.setpoint*.08):0,flow?Math.round(flow*.25):0,flow?Math.round(30+(100-s.setpoint)*.04):0,flow?Math.round((fpIndex+1)/fpStages.length*100):0],
- malomyr:[flow?Math.round(flow):0,flow?Math.round(55+(v.water-35)*.2):0,flow?Math.round(900+s.setpoint*10):0,flow?Math.round(38+v.water*.12):0]};
+ malomyr:[flow?Math.round(flow):0,flow?Math.round(55+(v.water-35)*.2):0,flow?Math.round(900+s.setpoint*10):0,flow?Math.round(38+v.water*.12):0],
+ gravity:[flow?Math.round(flow):0,flow?Math.round(38+v.water*.12):0,flow?Math.round(v.water*.65):0,flow?Math.round(35+s.setpoint*.3):0],
+ cyanide:[flow?Math.round(flow):0,flow?Math.round(10.2+(s.setpoint-50)*.025):0,flow?Math.round(6+s.setpoint*.04):0,flow?Math.round(18+s.setpoint*.12):0],
+ adsorption:[flow?Math.round(flow):0,flow?Math.round(12+s.setpoint*.08):0,flow?Math.max(0,Math.round(2.4-s.setpoint*.012)):0,flow?Math.round(96-s.setpoint*.12):0],
+ elution:[flow?Math.round(125+v.water*.2):0,flow?Math.round(3.2+s.setpoint*.025):0,flow?Math.round(4+s.setpoint*.06):0,flow?Math.round(1.2+s.setpoint*.025):0],
+ electrowinning:[flow?Math.round(2.8+s.setpoint*.12):0,flow?Math.round(180+flow*.08):0,flow?Math.round(55+v.water*.15):0,flow?Math.round(flow*.018):0],
+ smelting:[flow?Math.round(1050+s.setpoint*2):0,flow?Math.round(flow*.08):0,flow?Math.round(35+s.setpoint*.5):0,flow?Math.round(flow*.012):0],
+ reagents:[running?Math.round(35+s.setpoint*.45):0,running?Math.round(0.5+s.setpoint*.015):0,running?Math.round(s.setpoint*1.8):0,s.drive?100:0],
+ lab:[flow?Math.round(1.2+v.reag*.025):0,flow?Math.round(18+s.setpoint*.12):0,flow?Math.round(0.15+s.setpoint*.002):0,flow?Math.round(70+s.setpoint*.12):0],
+ utilities:[running?Math.round(380+s.setpoint*2):0,running?Math.round(5+s.setpoint*.025):0,running?Math.round(3.5+v.water*.025):0,running?Math.round(70+s.setpoint*.2):0]};
  return base[key]||[0,0,0,0];
 }
 function updateProcessHmi(){
