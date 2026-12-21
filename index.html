@@ -315,17 +315,17 @@ function renderMalomyrControls(){
  return '<div class="mal-instruments"><h3>УПРАВЛЕНИЕ ОТДЕЛЬНЫМИ МЕХАНИЗМАМИ</h3><div class="mal-control-grid">'+items.map(x=>'<div class="mal-control-card"><header><strong>'+x[1]+'</strong><span class="mal-status '+(malDeviceState[x[0]]?'':'off')+'">'+(malDeviceState[x[0]]?'ВКЛ / ОТКР':'ОТКЛ / ЗАКР')+'</span></header><small>'+x[2]+'</small><button data-mal-device="'+x[0]+'" data-mal-value="'+(!malDeviceState[x[0]])+'">'+(malDeviceState[x[0]]?x[4]:x[3])+'</button></div>').join('')+'</div><div class="mal-note">* Приводы и распределение по секциям показаны схематично. Точные состав и количество приводов требуют сверки с проектной документацией. Управление действует только внутри учебной симуляции.</div></div>';
 }
 function renderMalomyrInstruments(values){
- const s=processState.malomyr,rawFlow=plantFlows.malomyr||0,deviceReady=malDeviceState.P101&&malDeviceState.XV101,on=running&&s.drive&&s.valve&&deviceReady&&rawFlow>0,flow=deviceReady?rawFlow:0;
+ const s=processState.malomyr,rawFlow=plantFlows.malomyr||0,deviceReady=malDeviceState.P101&&malDeviceState.XV101,on=running&&s.drive&&s.valve&&deviceReady&&rawFlow>0,flow=deviceReady?rawFlow:0,floatOn=on&&malDeviceState.AG201&&malDeviceState.AG202&&malDeviceState.AG203,airOn=floatOn&&malDeviceState.FV201;
  const water=vals().water;
  const items=[
  ['FT-101','Подача пульпы',flow.toFixed(0),'т/ч',on?'НОРМА':'НЕТ ПОТОКА',on?'ok':'bad'],
  ['LT-101','Уровень кондиционера',on?(58+(water-35)*.25).toFixed(1):'—','%','УЧЕБНЫЙ СИГНАЛ',on?'ok':'warn'],
  ['DIT-101','Плотность питания',on?(38+water*.12).toFixed(1):'—','%','УЧЕБНЫЙ СИГНАЛ',on?'ok':'warn'],
- ['FIT-201','Расход воздуха',on?(900+s.setpoint*10).toFixed(0):'—','м³/ч',on?'НОРМА':'НЕТ ПОТОКА',on?'ok':'bad'],
- ['PIT-201','Давление воздуха',on?(145+s.setpoint*.8).toFixed(0):'—','кПа',on?'НОРМА':'НЕТ ПОТОКА',on?'ok':'bad'],
- ['AIT-201','Условный показатель пены',on?(62+s.setpoint*.08).toFixed(1):'—','%','МОДЕЛЬНЫЙ ПОКАЗАТЕЛЬ',on?'ok':'warn'],
+ ['FIT-201','Расход воздуха',airOn?(900+s.setpoint*10).toFixed(0):'—','м³/ч',airOn?'НОРМА':'ВОЗДУХ ОТСУТСТВУЕТ',airOn?'ok':'bad'],
+ ['PIT-201','Давление воздуха',airOn?(145+s.setpoint*.8).toFixed(0):'—','кПа',airOn?'НОРМА':'НЕТ ПОТОКА',airOn?'ok':'bad'],
+ ['AIT-201','Условный показатель пены',airOn?(62+s.setpoint*.08).toFixed(1):'—','%','МОДЕЛЬНЫЙ ПОКАЗАТЕЛЬ',airOn?'ok':'warn'],
  ['TIT-101','Температура пульпы',on?(24+water*.035).toFixed(1):'—','°C','УЧЕБНЫЙ СИГНАЛ',on?'ok':'warn'],
- ['SIT-101','Состояние линии',on?'РАБОТА':'СТОП','',' '+(on?'В НОРМЕ':'ОСТАНОВ'),on?'ok':'bad']
+ ['SIT-101','Состояние линии',floatOn?'РАБОТА':'ОГРАНИЧЕНА','',' '+(floatOn?(airOn?'ВОЗДУХ И ПРИВОДЫ В НОРМЕ':'НЕТ ВОЗДУХА'):'ПРОВЕРИТЬ ПРИВОДЫ'),floatOn&&airOn?'ok':'bad']
  ];
  return renderMalomyrControls()+'<div class="mal-instruments"><h3>КИПиА · УЧЕБНЫЕ ТЕГИ И ПОКАЗАНИЯ</h3><div class="mal-inst-grid">'+items.map(x=>'<div class="mal-inst"><small>'+x[0]+' · '+x[1]+'</small><b>'+x[2]+' '+x[3]+'</b><em class="'+(x[5]==='ok'?'':x[5]==='bad'?'bad':'warn')+'">'+x[4]+'</em></div>').join('')+'</div><div class="mal-equip-list"><div class="mal-equip"><strong>P-101</strong><span>Насос подачи пульпы · '+(on?'РАБОТА':'ОСТАНОВ')+'</span></div><div class="mal-equip"><strong>XV-101</strong><span>Задвижка подачи · '+(s.valve?'ОТКРЫТА':'ЗАКРЫТА')+'</span></div><div class="mal-equip"><strong>AG-101</strong><span>Привод мешалки · '+(s.drive?'ВКЛЮЧЁН':'ОСТАНОВЛЕН')+'</span></div><div class="mal-equip"><strong>FV-201</strong><span>Регулирование воздуха · '+(on?'АВТО':'НЕТ ПОДАЧИ')+'</span></div></div><div class="mal-note">Все теги, значения и состояния на этом экране — учебная модель, не реальные теги АСУ ТП Маломыра. Привязка к фактическим приборам и трубопроводам требует подтверждённой схемы P&amp;ID.</div></div>';
 }
