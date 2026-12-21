@@ -440,7 +440,7 @@ function calculatePlantFlows(){
  const tailings=rougher>0&&ok('tailings')?rougher*.78:0;
  const filterpress=cleaner>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?cleaner*.22:0;
  const filtrate=filterpress>0&&ok('filtrate')?filterpress*.45:0;
- plantFlows={crusher,mill,cyclone,malomyr,rougher,scavenger,cleaner,tailings,filterpress,filtrate,gravity:cyclone*.08,cyanide:cyclone*.92,adsorption:cyclone*.92,elution:cleaner*.15,electrowinning:cleaner*.12,smelting:cleaner*.1,reagents:running?1:0,lab:running?1:0,utilities:running?1:0};
+ plantFlows={crusher,mill,cyclone,malomyr,rougher,scavenger,cleaner,tailings,filterpress,filtrate,gravity:0,cyanide:0,adsorption:0,elution:0,electrowinning:0,smelting:0,reagents:0,lab:0,utilities:0};
  if(typeof calculateMalBalance==='function'){
   const b=calculateMalBalance();
   plantFlows.rougher=b.sulfideFeed;
@@ -450,6 +450,15 @@ function calculatePlantFlows(){
   plantFlows.filterpress=b.finalConcentrate>0&&ok('filterpress')&&fpIndex>=0&&hPump&&hOutValve?b.finalConcentrate*.75:0;
   plantFlows.filtrate=plantFlows.filterpress>0&&ok('filtrate')?plantFlows.filterpress*.45:0;
  }
+ plantFlows.gravity=cyclone>0&&ok('gravity')?cyclone*.08:0;
+ plantFlows.cyanide=cyclone>0&&ok('cyanide')?cyclone*.92:0;
+ plantFlows.adsorption=plantFlows.cyanide>0&&ok('adsorption')?plantFlows.cyanide:0;
+ plantFlows.elution=plantFlows.adsorption>0&&ok('elution')?plantFlows.adsorption*.02:0;
+ plantFlows.electrowinning=plantFlows.elution>0&&ok('electrowinning')?plantFlows.elution:0;
+ plantFlows.smelting=plantFlows.electrowinning>0&&ok('smelting')?plantFlows.electrowinning*.08:0;
+ plantFlows.reagents=running&&ok('reagents')?1:0;
+ plantFlows.lab=running&&ok('lab')?1:0;
+ plantFlows.utilities=running&&ok('utilities')?1:0;
  return plantFlows;
 }
 function processMeasurements(key){
@@ -465,15 +474,15 @@ function processMeasurements(key){
  filtrate:[flow?Math.round(60+s.setpoint*.1):0,s.drive&&flow?Math.round(2.5+s.setpoint*.02):0,flow?Math.round(flow*.6):0,s.drive&&flow?Math.round(45+s.setpoint*.4):0],
  filterpress:[s.drive&&flow?Math.round(6+s.setpoint*.08):0,flow?Math.round(flow*.25):0,flow?Math.round(30+(100-s.setpoint)*.04):0,flow?Math.round((fpIndex+1)/fpStages.length*100):0],
  malomyr:[flow?Math.round(flow):0,flow?Math.round(55+(v.water-35)*.2):0,flow?Math.round(900+s.setpoint*10):0,flow?Math.round(38+v.water*.12):0],
- gravity:[flow?Math.round(flow):0,flow?Math.round(38+v.water*.12):0,flow?Math.round(v.water*.65):0,flow?Math.round(35+s.setpoint*.3):0],
- cyanide:[flow?Math.round(flow):0,flow?Math.round(10.2+(s.setpoint-50)*.025):0,flow?Math.round(6+s.setpoint*.04):0,flow?Math.round(18+s.setpoint*.12):0],
- adsorption:[flow?Math.round(flow):0,flow?Math.round(12+s.setpoint*.08):0,flow?Math.max(0,Math.round(2.4-s.setpoint*.012)):0,flow?Math.round(96-s.setpoint*.12):0],
- elution:[flow?Math.round(125+v.water*.2):0,flow?Math.round(3.2+s.setpoint*.025):0,flow?Math.round(4+s.setpoint*.06):0,flow?Math.round(1.2+s.setpoint*.025):0],
- electrowinning:[flow?Math.round(2.8+s.setpoint*.12):0,flow?Math.round(180+flow*.08):0,flow?Math.round(55+v.water*.15):0,flow?Math.round(flow*.018):0],
- smelting:[flow?Math.round(1050+s.setpoint*2):0,flow?Math.round(flow*.08):0,flow?Math.round(35+s.setpoint*.5):0,flow?Math.round(flow*.012):0],
- reagents:[running?Math.round(35+s.setpoint*.45):0,running?Math.round(0.5+s.setpoint*.015):0,running?Math.round(s.setpoint*1.8):0,s.drive?100:0],
- lab:[flow?Math.round(1.2+v.reag*.025):0,flow?Math.round(18+s.setpoint*.12):0,flow?Math.round(0.15+s.setpoint*.002):0,flow?Math.round(70+s.setpoint*.12):0],
- utilities:[running?Math.round(380+s.setpoint*2):0,running?Math.round(5+s.setpoint*.025):0,running?Math.round(3.5+v.water*.025):0,running?Math.round(70+s.setpoint*.2):0]};
+ gravity:[on?Math.round(flow):0,on?Math.round(38+v.water*.12):0,on?Math.round(v.water*.65):0,on?Math.round(35+s.setpoint*.3):0],
+ cyanide:[on?Math.round(flow):0,on?Math.round(10.2+(s.setpoint-50)*.025):0,on?Math.round(6+s.setpoint*.04):0,on?Math.round(18+s.setpoint*.12):0],
+ adsorption:[on?Math.round(flow):0,on?Math.round(12+s.setpoint*.08):0,on?Math.max(0,Math.round(2.4-s.setpoint*.012)):0,on?Math.round(96-s.setpoint*.12):0],
+ elution:[on?Math.round(125+v.water*.2):0,on?Math.round(3.2+s.setpoint*.025):0,on?Math.round(4+s.setpoint*.06):0,on?Math.round(1.2+s.setpoint*.025):0],
+ electrowinning:[on?Math.round(2.8+s.setpoint*.12):0,on?Math.round(180+flow*.08):0,on?Math.round(55+v.water*.15):0,on?Math.round(flow*.018):0],
+ smelting:[on?Math.round(1050+s.setpoint*2):0,on?Math.round(flow*.08):0,on?Math.round(35+s.setpoint*.5):0,on?Math.round(flow*.012):0],
+ reagents:[on?Math.round(35+s.setpoint*.45):0,on?Math.round(0.5+s.setpoint*.015):0,on?Math.round(s.setpoint*1.8):0,on?100:0],
+ lab:[on?Math.round(1.2+v.reag*.025):0,on?Math.round(18+s.setpoint*.12):0,on?Math.round(0.15+s.setpoint*.002):0,on?Math.round(70+s.setpoint*.12):0],
+ utilities:[on?Math.round(380+s.setpoint*2):0,on?Math.round(5+s.setpoint*.025):0,on?Math.round(3.5+v.water*.025):0,on?Math.round(70+s.setpoint*.2):0]};
  return base[key]||[0,0,0,0];
 }
 function updateProcessHmi(){
