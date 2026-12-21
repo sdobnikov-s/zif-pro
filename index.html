@@ -538,7 +538,7 @@ function collectPlantAlarms(){
 function renderDispatchBoard(){
  const box=$('dispatchUnits'),alarms=collectPlantAlarms();if(!box)return;
  box.innerHTML=Object.keys(dispatchNames).map(k=>{const s=processState[k],active=k==='thickener'?hPump&&hFeedValve:(s?s.drive&&s.valve:true),flow=k==='thickener'?'—':Math.round(plantFlows[k]||0)+' т/ч',fault=alarms.some(a=>a.area===dispatchNames[k]);return '<button type="button" class="dispatch-unit '+(fault?'fault':(!running?'offline':''))+'" data-dispatch-unit="'+k+'"><b>'+dispatchNames[k]+'</b><small>'+flow+'</small><div class="dispatch-state">'+(fault?'ТРЕВОГА':!running?'ОЖИДАНИЕ':active?'РАБОТА':'ОСТАНОВ / БЛОКИРОВКА')+'</div></button>'}).join('');
- const active=alarms.filter(a=>!dispatchAck.has(a.id));$('dispatchAlarmSummary').textContent=active.length+' активных · '+dispatchAck.size+' квитировано';$('dispatchAlarms').innerHTML=active.length?active.slice(0,8).map(a=>'<div class="dispatch-alarm '+(a.level==='critical'?'critical':'')+'"><b>'+a.text+'</b><small>'+a.area+' · '+(a.level==='critical'?'АВАРИЯ':'ПРЕДУПРЕЖДЕНИЕ')+'</small></div>').join(''):'<div class="filter-note">Нет активных сигналов.</div>';
+ const active=alarms.filter(a=>!dispatchAck.has(a.id));$('dispatchAlarmSummary').textContent=active.length+' активных · '+dispatchAck.size+' квитировано';$('dispatchAlarms').innerHTML=active.length?active.slice(0,8).map(a=>'<div class="dispatch-alarm '+(a.level==='critical'?'critical':'')+'"><b>'+a.text+'</b><small>'+a.area+' · '+(a.level==='critical'?'АВАРИЯ':'ПРЕДУПРЕЖДЕНИЕ')+'</small><button type="button" data-ack-alarm="'+a.id+'">Квитировать</button></div>').join(''):'<div class="filter-note">Нет активных сигналов.</div>';
 }
 function simulationTick(){
  if(!running)return;
@@ -568,7 +568,7 @@ document.querySelectorAll('.unit[data-unit]').forEach(el=>{
 });
 
 
-document.addEventListener('click',e=>{const b=e.target.closest('[data-dispatch-unit]');if(b){const k=b.dataset.dispatchUnit;if(k==='thickener')showThickenerHmi();else if(processCatalog[k])openProcessHmi(k);}});
+document.addEventListener('click',e=>{const ack=e.target.closest('[data-ack-alarm]');if(ack){dispatchAck.add(ack.dataset.ackAlarm);renderDispatchBoard();return;}const b=e.target.closest('[data-dispatch-unit]');if(b){const k=b.dataset.dispatchUnit;if(k==='thickener')showThickenerHmi();else if(processCatalog[k])openProcessHmi(k);}});
 $('dispatchRefresh').onclick=()=>renderDispatchBoard();$('dispatchOpenAlarms').onclick=()=>{$('dispatchAlarms').scrollIntoView({behavior:'smooth',block:'center'});};
 if('serviceWorker' in navigator)window.addEventListener('load',async()=>{
  sessionStorage.removeItem('zifPwaReloaded');
