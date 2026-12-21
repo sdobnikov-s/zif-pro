@@ -1,4 +1,4 @@
-const CACHE='zif-pro-6';
+const CACHE='zif-pro-7';
 const ASSETS=['./','./index.html','./manifest.webmanifest'];
 
 self.addEventListener('install',event=>{
